@@ -14,10 +14,10 @@ const Card1 = () => {
       title="Capture the Moment"
       labels={["Weddings", "Ceremonies", "Celebrations"]}
       images={[
-        { src: img1.src, alt: "A couple with their baby at a castle-themed first birthday party", colSpan: "col-span-4 sm:col-span-3" },
-        { src: img3.src, alt: "A couple holding hands in front of a temple tower", colSpan: "col-span-4 sm:col-span-1" },
-        { src: img2.src, alt: "Family showering a couple with flowers during their wedding", colSpan: "col-span-4 sm:col-span-2" },
-        { src: img4.src, alt: "A couple splashing water while sitting on rocks in a river", colSpan: "col-span-4 sm:col-span-2" },
+        { src: img1.src, alt: "A couple with their baby at a castle-themed first birthday party", colSpan: "col-span-3" },
+        { src: img3.src, alt: "A couple holding hands in front of a temple tower", colSpan: "col-span-1" },
+        { src: img2.src, alt: "Family showering a couple with flowers during their wedding", colSpan: "col-span-2" },
+        { src: img4.src, alt: "A couple splashing water while sitting on rocks in a river", colSpan: "col-span-2" },
       ]}
     />
   );

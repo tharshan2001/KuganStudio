@@ -12,10 +12,10 @@ export default function BlogCard({ title, labels = [], images }) {
         </p>
       </div>
 
-      <div className="grid grid-cols-4 gap-4">
+      <div className="grid grid-cols-4 gap-2 md:gap-4">
         {images.map((img) => (
-          <div key={img.src} className={`photo-zoom relative h-64 overflow-hidden rounded-xl md:h-80 ${img.colSpan}`}>
-            <Image src={img.src} alt={img.alt} fill sizes="(min-width: 640px) 75vw, 100vw" className="object-cover" />
+          <div key={img.src} className={`photo-zoom relative h-26 overflow-hidden rounded-lg sm:h-44 md:h-80 md:rounded-xl ${img.colSpan}`}>
+            <Image src={img.src} alt={img.alt} fill sizes="75vw" className="object-cover" />
           </div>
         ))}
       </div>
