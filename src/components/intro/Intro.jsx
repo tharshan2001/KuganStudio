@@ -4,12 +4,13 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import LightRays from "./LightRays";
-import logoW from "../../../public/logoW.png";
+import { useSite } from "@/components/BusinessProvider";
 
 export default function Intro({ onFinish }) {
   const [fadeOut, setFadeOut] = useState(false);
   const [showLogo, setShowLogo] = useState(false);
   const [showSubtitle, setShowSubtitle] = useState(false);
+  const { logo, introLine } = useSite().brand;
 
   // The intro now covers the page, so drop the placeholder cover (see layout.tsx)
   useEffect(() => {
@@ -95,7 +96,7 @@ export default function Intro({ onFinish }) {
       <div className="absolute inset-0 pointer-events-none z-30">
         {/* Subtitle */}
         <AnimatePresence>
-          {showSubtitle && (
+          {showSubtitle && introLine && (
             <motion.div
               initial={{ y: -20, opacity: 0 }}
               animate={{ y: 0, opacity: fadeOut ? 0 : 1 }}
@@ -103,7 +104,7 @@ export default function Intro({ onFinish }) {
               transition={{ duration: 0.8 }}
               className="absolute top-1/4 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-center text-cyan-200/80 text-lg md:text-xl font-light tracking-widest"
             >
-              EST. 1949
+              {introLine}
             </motion.div>
           )}
         </AnimatePresence>
@@ -123,7 +124,7 @@ export default function Intro({ onFinish }) {
             >
               <div className="relative w-64 h-64 md:w-80 md:h-80 lg:w-96 lg:h-96">
                 <Image
-                  src={logoW}
+                  src={logo.src}
                   alt="Logo"
                   fill
                   style={{ objectFit: "contain" }}

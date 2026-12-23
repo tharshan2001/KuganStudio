@@ -3,62 +3,44 @@ import { CheckIcon, GiftIcon, IdentificationIcon, PhotoIcon, PrinterIcon } from 
 import PageIntro from "@/components/PageIntro";
 import ServiceImage from "@/components/site/ServiceImage";
 import PriceTable from "@/components/ui/PriceTable";
-import { frameOrder, passportPhoto, printing } from "@/lib/studio";
+import { lines, priceRows, rupees } from "@/lib/content/format";
+import { getContent } from "@/lib/content/store";
+import { pageMetadata } from "@/lib/content/metadata";
 
-export const metadata = { title: "Services" };
+export const generateMetadata = () => pageMetadata("services");
 
-const [photos, cups] = printing;
-const frameRows = frameOrder.sizePrices.map(({ size, price }) => [size, `Rs. ${price.toLocaleString("en-LK")}`]);
-
-const services = [
-  {
-    id: "passport",
-    name: "Passport photos",
-    icon: IdentificationIcon,
-    text: "Your digital photo and Studio Acknowledgement Note for a Sri Lankan passport.",
-    points: ["Walk in during opening hours", "Sent online to Immigration, with no print to carry", "You get the Studio Acknowledgement Note", "Valid for six months"],
-    prices: [["Passport photo with acknowledgement note", passportPhoto.price]],
-    action: ["How it works", "/passport-photos"],
-  },
-  {
-    id: "prints",
-    name: "Photo printing",
-    icon: PrinterIcon,
-    text: photos.text,
-    points: ["Small prints often ready the same day", "Old photos repaired where possible", "Bring a phone, pen drive or the original"],
-    prices: photos.prices,
-    action: ["Order prints", "/printing#photos"],
-  },
-  {
-    id: "cups",
-    name: "Cup printing",
-    icon: GiftIcon,
-    text: cups.text,
-    points: ["You approve a preview first", "Ready in 2 to 5 working days"],
-    prices: cups.prices,
-    action: ["Order cups", "/printing#cups"],
-  },
-  {
-    id: "frames",
-    name: "Photo frames",
-    icon: PhotoIcon,
-    text: "Your photo printed and fitted into a frame at the studio.",
-    points: ["You approve a preview first", `Ready in ${frameOrder.leadTime}`, frameOrder.delivery],
-    prices: frameRows,
-    action: ["Browse frames", "/store"],
-  },
+// Which icon and button each service has. The words and prices come from admin.
+const layout = [
+  { id: "passport", icon: IdentificationIcon, action: ["How it works", "/passport-photos"] },
+  { id: "prints", icon: PrinterIcon, action: ["Order prints", "/printing#photos"] },
+  { id: "cups", icon: GiftIcon, action: ["Order cups", "/printing#cups"] },
+  { id: "frames", icon: PhotoIcon, action: ["Browse frames", "/store"] },
 ];
 
-const steps = [
-  ["Bring your photo", "On a phone, a pen drive or as the original print, and tell us the size."],
-  ["Check the preview", "For frames and cups we show you first, and start only when you approve."],
-  ["Pay and collect", "Half in advance by cash or bank transfer, the rest when you collect."],
-];
-
-export default function ServicesPage() {
+export default async function ServicesPage() {
+  const content = await getContent("services");
+  const prices = await getContent("prices");
+  const rows = {
+    passport: [["Passport photo with acknowledgement note", rupees(prices.passport)]],
+    prints: priceRows(prices.photos),
+    cups: priceRows(prices.cups),
+    frames: priceRows(prices.frames),
+  };
+  const services = layout.map((item) => ({
+    ...item,
+    name: content[`${item.id}Name`],
+    text: content[`${item.id}Text`],
+    photo: content[`${item.id}Photo`],
+    prices: rows[item.id],
+    points: [
+      ...lines(content[`${item.id}Points`]),
+      // Frame timing and delivery are kept with the frame prices
+      ...(item.id === "frames" ? [`Ready in ${prices.frameLeadTime}`, prices.frameDelivery].filter(Boolean) : []),
+    ],
+  }));
   return (
     <>
-      <PageIntro title="Services" lead="Passport photos, printing and frames, done at the studio." />
+      <PageIntro title={content.title} lead={content.lead} />
 
       <nav aria-label="Services on this page" className="container-page flex flex-wrap gap-3 pt-8">
         {services.map(({ id, name }) => (
@@ -67,15 +49,15 @@ export default function ServicesPage() {
       </nav>
 
       <div className="container-page divide-y divide-gray-200">
-        {services.map(({ id, name, icon: Icon, text, points, prices, action: [label, href] }) => (
+        {services.map(({ id, name, icon: Icon, text, points, photo, prices, action: [label, href] }) => (
           <section key={id} id={id} className="scroll-mt-24 grid gap-8 py-12 md:grid-cols-2 md:gap-12">
             <div>
               <Icon className="h-8 w-8 text-accent" />
               <h2 className="title-section mt-3">{name}</h2>
               <p className="text-lead mt-3">{text}</p>
               <ul className="mt-5 space-y-2 text-gray-700">
-                {points.map((point) => (
-                  <li key={point} className="flex gap-2">
+                {points.map((point, i) => (
+                  <li key={i} className="flex gap-2">
                     <CheckIcon className="mt-0.5 h-5 w-5 shrink-0 text-accent" />{point}
                   </li>
                 ))}
@@ -83,7 +65,7 @@ export default function ServicesPage() {
               <Link href={href} className="btn-primary mt-6 min-h-11 px-6">{label}</Link>
             </div>
             <div className="space-y-4">
-              <ServiceImage id={id} />
+              <ServiceImage photo={photo} />
               <div className="card">
                 <h3 className="title-card">Prices</h3>
                 <PriceTable rows={prices} className="mt-3" />
@@ -95,10 +77,10 @@ export default function ServicesPage() {
 
       <section className="bg-gray-100">
         <div className="container-page section-compact">
-          <h2 className="title-section">How ordering works</h2>
+          <h2 className="title-section">{content.stepsTitle}</h2>
           <ol className="mt-6 grid gap-6 md:grid-cols-3">
-            {steps.map(([title, body], index) => (
-              <li key={title} className="card">
+            {content.steps.map(({ title, body }, index) => (
+              <li key={index} className="card">
                 <p className="eyebrow">Step {index + 1}</p>
                 <h3 className="title-card mt-2">{title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-gray-600">{body}</p>

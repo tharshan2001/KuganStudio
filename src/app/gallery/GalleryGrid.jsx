@@ -2,13 +2,11 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { gallery } from "@/lib/studio";
 
-const categories = ["All", ...new Set(gallery.map((photo) => photo.category))];
-
-export default function GalleryGrid() {
+export default function GalleryGrid({ items }) {
+  const categories = ["All", ...new Set(items.map((photo) => photo.category))];
   const [category, setCategory] = useState("All");
-  const photos = gallery.filter((photo) => category === "All" || photo.category === category);
+  const photos = items.filter((photo) => category === "All" || photo.category === category);
 
   return (
     <section className="container-page section-compact">
@@ -22,9 +20,9 @@ export default function GalleryGrid() {
         ))}
       </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {photos.map((photo) => (
-          <div key={photo.alt} className="photo-zoom relative aspect-[3/2] overflow-hidden rounded-xl">
-            <Image src={photo.image} alt={photo.alt} fill sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="object-cover" />
+        {photos.map((photo, i) => (
+          <div key={`${category}-${i}`} className="photo-zoom relative aspect-[3/2] overflow-hidden rounded-xl">
+            <Image src={photo.image.src} alt={photo.image.alt} fill style={{ objectPosition: `${photo.image.x}% ${photo.image.y}%` }} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="object-cover" />
           </div>
         ))}
       </div>

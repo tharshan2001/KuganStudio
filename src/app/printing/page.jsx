@@ -1,23 +1,38 @@
 import PageIntro from "@/components/PageIntro";
 import ServiceImage from "@/components/site/ServiceImage";
 import PriceTable from "@/components/ui/PriceTable";
-import { printing, studio, whatsappHref } from "@/lib/studio";
+import { whatsappHref } from "@/lib/studio";
+import { priceRows } from "@/lib/content/format";
+import { getContent } from "@/lib/content/store";
+import { pageMetadata } from "@/lib/content/metadata";
 
-export const metadata = { title: "Photo and Cup Printing" };
+export const generateMetadata = () => pageMetadata("printing");
 
-export default function PrintingPage() {
+export default async function PrintingPage() {
+  const studio = await getContent("business");
+  const services = await getContent("services");
+  const prices = await getContent("prices");
+  const sections = [["photos", "prints"], ["cups", "cups"]].map(([id, key]) => ({
+    id,
+    title: services[`${key}Name`],
+    text: services[`${key}Text`],
+    photo: services[`${key}Photo`],
+    rows: priceRows(prices[id]),
+  }));
+  const automatic = studio.whatsapp ? "Send us your photos and collect them from the studio." : "Bring us your photos and collect your order from the studio.";
+
   return (
     <>
-      <PageIntro title="Photo and cup printing" lead={studio.whatsapp ? "Send us your photos and collect them from the studio." : "Bring us your photos and collect your order from the studio."} />
+      <PageIntro title={services.printingTitle} lead={services.printingLead || automatic} />
       <div className="container-page space-y-14 section-compact">
-        {printing.map(({ id, title, text, prices }) => (
+        {sections.map(({ id, title, text, photo, rows }) => (
           <section key={id} id={id} className="scroll-mt-24 grid gap-8 md:grid-cols-2 md:gap-12">
-            <ServiceImage id={id} priority={id === "photos"} className="self-start rounded-xl" />
+            <ServiceImage photo={photo} priority={id === "photos"} className="self-start rounded-xl" />
             <div>
               <h2 className="title-section">{title}</h2>
               <p className="text-lead mt-3">{text}</p>
-              <PriceTable rows={prices} className="mt-4" />
-              <a href={whatsappHref(`Hello, I would like to order: ${title}.`)} className="btn-primary mt-6 min-h-11 px-6">{studio.whatsapp ? "Order on WhatsApp" : "Contact us to order"}</a>
+              <PriceTable rows={rows} className="mt-4" />
+              <a href={whatsappHref(`Hello, I would like to order: ${title}.`, studio.whatsapp)} className="btn-primary mt-6 min-h-11 px-6">{studio.whatsapp ? "Order on WhatsApp" : "Contact us to order"}</a>
             </div>
           </section>
         ))}

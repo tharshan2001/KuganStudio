@@ -1,7 +1,11 @@
-import { studio, whatsappHref } from "@/lib/studio";
+"use client";
+
+import { whatsappHref } from "@/lib/studio";
+import { useBusiness } from "@/components/BusinessProvider";
 import SocialLinks from "./SocialLinks";
 
 export default function ContactDetails() {
+  const studio = useBusiness();
   const rows = [
     ["Phone", studio.phone, `tel:${studio.phone.replace(/[^+\d]/g, "")}`],
     ["Email", studio.email, `mailto:${studio.email}`],
@@ -20,7 +24,7 @@ export default function ContactDetails() {
         ))}
       </dl>
       {studio.whatsapp && (
-        <a href={whatsappHref("Hello, I have a question.")} className="btn-primary mt-6 min-h-11">WhatsApp us</a>
+        <a href={whatsappHref("Hello, I have a question.", studio.whatsapp)} className="btn-primary mt-6 min-h-11">WhatsApp us</a>
       )}
       <SocialLinks className="mt-4 text-brand" />
     </div>

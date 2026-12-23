@@ -1,26 +1,16 @@
-"use client";
+import BlogCard from "./BlogCard";
 
-import React from "react";
-import BlogCard from "../home/BlogCard";
+// The column span of each tile, in order
+const spans = ["col-span-3", "col-span-1", "col-span-2", "col-span-2"];
 
-import img1 from "../../assets/img1.jpeg";
-import img2 from "../../assets/img2.jpeg";
-import img3 from "../../assets/img3.jpeg";
-import img4 from "../../assets/img4.jpeg";
+export default function Card1({ content }) {
+  const images = [content.moment1, content.moment2, content.moment3, content.moment4];
 
-const Card1 = () => {
   return (
     <BlogCard
-      title="Capture the Moment"
-      labels={["Weddings", "Ceremonies", "Celebrations"]}
-      images={[
-        { src: img1.src, alt: "A couple with their baby at a castle-themed first birthday party", colSpan: "col-span-3" },
-        { src: img3.src, alt: "A couple holding hands in front of a temple tower", colSpan: "col-span-1" },
-        { src: img2.src, alt: "Family showering a couple with flowers during their wedding", colSpan: "col-span-2" },
-        { src: img4.src, alt: "A couple splashing water while sitting on rocks in a river", colSpan: "col-span-2" },
-      ]}
+      title={content.momentsTitle}
+      subTitle={content.momentsLabels}
+      images={images.map((image, i) => ({ ...image, colSpan: spans[i] }))}
     />
   );
-};
-
-export default Card1;
+}

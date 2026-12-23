@@ -4,12 +4,16 @@ import React, { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
-import logoWhite from "../../public/logoW.png";
-import { navItems } from "@/lib/studio";
+import { PhoneIcon } from "@heroicons/react/24/outline";
+import { useBusiness, useSite } from "@/components/BusinessProvider";
 
 export default function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const { name, phone } = useBusiness();
+  const { brand, menus } = useSite();
+  const navItems = menus.header.filter((item) => !item.hidden);
+  const tel = phone && `tel:${phone.replace(/[^+\d]/g, "")}`;
 
   const pathname = usePathname();
   // See-through only while the home photo is behind it; navy everywhere else
@@ -44,8 +48,10 @@ export default function Header() {
         <Link href="/" className="relative inline-block">
           <div className="absolute inset-0 rounded-full bg-black/10 blur-xl"></div>
           <Image
-            src={logoWhite}
-            alt="Kugan Studio"
+            src={brand.logo.src}
+            alt={name}
+            width={880}
+            height={444}
             className="relative h-16 w-auto"
             priority
           />
@@ -66,15 +72,27 @@ export default function Header() {
           ))}
         </ul>
 
-        <Link href="/book" className="btn-primary ml-6 hidden lg:inline-flex">
-          Book now
+        {tel && (
+          <a href={tel} aria-label={`Call ${phone}`} title={phone} className="ml-4 hidden h-11 w-11 items-center justify-center text-white lg:flex">
+            <PhoneIcon className="h-5 w-5" />
+          </a>
+        )}
+
+        <Link href="/book" className="btn-primary ml-2 hidden lg:inline-flex">
+          {menus.bookLabel}
         </Link>
+
+        {tel && (
+          <a href={tel} aria-label={`Call ${phone}`} className="ml-auto flex h-11 w-11 items-center justify-center text-white lg:hidden">
+            <PhoneIcon className="h-6 w-6" />
+          </a>
+        )}
 
         {/* Mobile menu button */}
         <button
           type="button"
           onClick={() => setMobileOpen(!mobileOpen)}
-          className="lg:hidden p-2 rounded-md ml-auto hover:bg-black/10"
+          className={`lg:hidden p-2 rounded-md hover:bg-black/10 ${tel ? "ml-2" : "ml-auto"}`}
           aria-label="Toggle menu"
           aria-expanded={mobileOpen}
         >
@@ -106,7 +124,7 @@ export default function Header() {
         {mobileOpen && (
           <div className="lg:hidden absolute top-full right-0 w-[300px] py-1 border-t border-gray-100/10 bg-white shadow-lg z-50">
             <ul className="space-y-2">
-              {[...navItems, { label: "Book now", href: "/book" }].map((item, index) => (
+              {[...navItems, { label: menus.bookLabel, href: "/book" }].map((item, index) => (
                 <li
                   key={index}
                   className="border-b border-gray-100 last:border-b-0 group"

@@ -1,24 +1,27 @@
 import Link from "next/link";
 import ServiceImage from "./ServiceImage";
+import { getContent } from "@/lib/content/store";
 
 const items = [
-  { name: "Passport photos", href: "/passport-photos", image: "passport", text: "The digital studio photo for your passport application." },
-  { name: "Photo printing", href: "/printing", image: "prints", text: "Prints from your phone or camera, small to large." },
-  { name: "Cup printing", href: "/printing#cups", image: "cups", text: "Your photo or message on a mug." },
-  { name: "Photo frames", href: "/store", image: "frames", text: "Ready-made and customised frames." },
+  ["passport", "/passport-photos"],
+  ["prints", "/printing"],
+  ["cups", "/printing#cups"],
+  ["frames", "/store"],
 ];
 
-export default function InStudio() {
+export default async function InStudio() {
+  const services = await getContent("services");
+
   return (
     <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-      {items.map(({ name, href, image, text }) => (
-        <Link key={name} href={href} className="card photo-zoom block overflow-hidden p-0 transition-transform hover:-translate-y-0.5">
+      {items.map(([key, href]) => (
+        <Link key={key} href={href} className="card photo-zoom block overflow-hidden p-0 transition-transform hover:-translate-y-0.5">
           <div className="overflow-hidden">
-            <ServiceImage id={image} className="" sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" />
+            <ServiceImage photo={services[`${key}Photo`]} className="" sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" />
           </div>
           <div className="p-5">
-            <h3 className="title-card">{name}</h3>
-            <p className="mt-2 text-sm leading-relaxed text-gray-600">{text}</p>
+            <h3 className="title-card">{services[`${key}Name`]}</h3>
+            <p className="mt-2 text-sm leading-relaxed text-gray-600">{services[`${key}Card`]}</p>
           </div>
         </Link>
       ))}

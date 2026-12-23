@@ -1,14 +1,18 @@
 import PageIntro from "@/components/PageIntro";
 import BookingBand from "@/components/site/BookingBand";
 import GalleryGrid from "./GalleryGrid";
+import { getContent } from "@/lib/content/store";
+import { pageMetadata } from "@/lib/content/metadata";
 
-export const metadata = { title: "Gallery" };
+export const generateMetadata = () => pageMetadata("gallery");
 
-export default function GalleryPage() {
+export default async function GalleryPage() {
+  const { title, lead, items } = await getContent("gallery");
+
   return (
     <>
-      <PageIntro title="Gallery" lead="A selection of our work, by occasion." />
-      <GalleryGrid />
+      <PageIntro title={title} lead={lead} />
+      <GalleryGrid items={items} />
       <BookingBand />
     </>
   );

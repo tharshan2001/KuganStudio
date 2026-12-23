@@ -2,13 +2,17 @@ import Link from "next/link";
 import PageIntro from "@/components/PageIntro";
 import BookingBand from "@/components/site/BookingBand";
 import ServiceCards from "@/components/site/ServiceCards";
+import { getContent } from "@/lib/content/store";
+import { pageMetadata } from "@/lib/content/metadata";
 
-export const metadata = { title: "Photo Shoots" };
+export const generateMetadata = () => pageMetadata("shoots");
 
-export default function ShootsPage() {
+export default async function ShootsPage() {
+  const { title, lead } = await getContent("shoots");
+
   return (
     <>
-      <PageIntro title="Photo shoots" lead="Weddings, ceremonies, birthdays, babies, events and your own ideas." />
+      <PageIntro title={title} lead={lead} />
       <section className="container-page section-compact">
         <h2 className="sr-only">Choose a shoot</h2>
         <ServiceCards />

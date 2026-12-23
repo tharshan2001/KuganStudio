@@ -20,9 +20,9 @@ export default function MediaCard({ heading, images }) {
 
       <div className="grid h-[500px] grid-cols-5 grid-rows-6 gap-3 md:h-[600px] md:gap-4">
         {images.map((item, i) => (
-          <div key={item.src} className={`${tile} ${shapes[i]}`}>
+          <div key={i} className={`${tile} ${shapes[i]}`}>
             {item.type === "video" ? (
-              <LazyVideo src={item.src} position={item.position} />
+              <LazyVideo src={item.src} position={`${item.x}% ${item.y}%`} />
             ) : (
               <Image
                 src={item.src}
@@ -30,7 +30,7 @@ export default function MediaCard({ heading, images }) {
                 fill
                 sizes="(min-width: 1024px) 690px, 60vw"
                 className="object-cover"
-                style={{ objectPosition: item.position }}
+                style={{ objectPosition: `${item.x}% ${item.y}%` }}
               />
             )}
           </div>

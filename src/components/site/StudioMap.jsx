@@ -1,6 +1,10 @@
-import { studio } from "@/lib/studio";
+"use client";
+
+import { useBusiness } from "@/components/BusinessProvider";
 
 export default function StudioMap() {
+  const studio = useBusiness();
+
   return (
     <iframe
       title={`Map of ${studio.mapQuery}`}

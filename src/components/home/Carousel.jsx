@@ -98,6 +98,7 @@ const Carousel = ({ slides, autoPlay = true, autoPlayInterval = 3000 }) => {
                 priority={index === 0}
                 sizes="(max-aspect-ratio: 3/2) 150vh, 100vw"
                 className="object-cover"
+                style={{ objectPosition: `${slide.x}% ${slide.y}%` }}
               />
             )}
 

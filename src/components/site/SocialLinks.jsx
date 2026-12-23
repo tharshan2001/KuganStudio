@@ -1,6 +1,10 @@
-import { studio } from "@/lib/studio";
+"use client";
+
+import { useBusiness } from "@/components/BusinessProvider";
 
 export default function SocialLinks({ className = "" }) {
+  const studio = useBusiness();
+
   return (
     <ul className={`flex flex-wrap gap-x-5 text-sm font-medium ${className}`}>
       {studio.socials.map(({ label, href }) => (

@@ -5,27 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Photo from "@/components/Photo";
 import { findOpening } from "@/lib/frameOpening";
-
-const MAX_SIDE = 1600;
-
-// Shrink a photo in the browser before upload, so pages stay fast.
-async function compress(file) {
-  const bitmap = await createImageBitmap(file);
-  const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.round(bitmap.width * scale);
-  canvas.height = Math.round(bitmap.height * scale);
-  const ctx = canvas.getContext("2d");
-  ctx.fillStyle = "#fff";
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  const blob = await new Promise((resolve) =>
-    canvas.toBlob(resolve, "image/jpeg", 0.85)
-  );
-  return new File([blob], file.name.replace(/\.\w+$/, "") + ".jpg", {
-    type: "image/jpeg",
-  });
-}
+import { compress, upload } from "@/lib/upload";
 
 // The try-it cut-out keeps its transparency, so it stays a PNG
 async function cutOut(file) {
@@ -38,15 +18,6 @@ async function cutOut(file) {
   if (!findOpening(canvas)) throw new Error("The middle of the frame must be see-through (a PNG cut-out)");
   const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
   return new File([blob], "cutout.png", { type: "image/png" });
-}
-
-async function upload(file) {
-  const body = new FormData();
-  body.append("file", file);
-  const res = await fetch("/api/images", { method: "POST", body });
-  const data = await res.json();
-  if (!res.ok) throw new Error(data.message);
-  return data.url;
 }
 
 const toList = (text) =>

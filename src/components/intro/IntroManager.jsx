@@ -2,6 +2,7 @@
 
 import { useCallback, useState, useSyncExternalStore } from "react";
 import Intro from "./Intro";
+import { useSite } from "@/components/BusinessProvider";
 
 const KEY = "seenIntro";
 const DAY = 24 * 60 * 60 * 1000;
@@ -18,6 +19,7 @@ export default function IntroManager({ children }) {
   // Always false on the server, so the page itself renders there
   const due = useSyncExternalStore(subscribe, introIsDue, () => false);
   const [done, setDone] = useState(false);
+  const { intro } = useSite().brand;
 
   const finish = useCallback(() => {
     localStorage.setItem(KEY, Date.now().toString());
@@ -26,7 +28,7 @@ export default function IntroManager({ children }) {
 
   return (
     <>
-      {due && !done && <Intro onFinish={finish} />}
+      {intro && due && !done && <Intro onFinish={finish} />}
       {children}
     </>
   );

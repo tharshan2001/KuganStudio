@@ -1,20 +1,23 @@
 import PageIntro from "@/components/PageIntro";
 import BookingBand from "@/components/site/BookingBand";
-import { faqs } from "@/lib/studio";
+import { getContent } from "@/lib/content/store";
+import { pageMetadata } from "@/lib/content/metadata";
 
-export const metadata = { title: "FAQ" };
+export const generateMetadata = () => pageMetadata("faq");
 
-export default function FaqPage() {
+export default async function FaqPage() {
+  const { title, lead, groups } = await getContent("faq");
+
   return (
     <>
-      <PageIntro title="Questions and ordering" lead="How ordering a frame and booking a shoot work." />
+      <PageIntro title={title} lead={lead} />
       <div className="container-page max-w-3xl space-y-10 section-compact">
-        {faqs.map(({ group, items }) => (
-          <section key={group}>
+        {groups.map(({ group, items }, i) => (
+          <section key={i}>
             <h2 className="title-section mb-4">{group}</h2>
             <div className="space-y-3">
-              {items.map(([question, answer]) => (
-                <details key={question} className="card">
+              {items.map(({ question, answer }, j) => (
+                <details key={j} className="card">
                   <summary className="cursor-pointer font-medium text-brand">{question}</summary>
                   <p className="mt-3 text-sm leading-relaxed text-gray-600">{answer}</p>
                 </details>

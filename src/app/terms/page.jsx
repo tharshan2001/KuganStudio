@@ -1,19 +1,11 @@
 import LegalPage from "@/components/site/LegalPage";
+import { getContent } from "@/lib/content/store";
+import { pageMetadata } from "@/lib/content/metadata";
 
-export const metadata = { title: "Terms" };
+export const generateMetadata = () => pageMetadata("terms");
 
-export default function TermsPage() {
-  return (
-    <LegalPage
-      title="Terms"
-      lead="What to expect when you book a shoot or place an order."
-      sections={[
-        ["Bookings", "A date is confirmed once we accept it and receive the advance."],
-        ["Payment", "An advance is paid to start, and the balance before delivery or on collection."],
-        ["Cancellations", "Tell us as early as possible. The advance may not be refunded."],
-        ["Custom orders", "Personalised prints and frames cannot be returned once made, unless damaged or wrong."],
-        ["Delivery times", "Times given are estimates. We will tell you if something is delayed."],
-      ]}
-    />
-  );
+export default async function TermsPage() {
+  const content = await getContent("legal");
+
+  return <LegalPage title={content.termsTitle} lead={content.termsLead} sections={content.terms} />;
 }

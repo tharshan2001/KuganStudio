@@ -2,10 +2,10 @@ import { NextResponse } from "next/server";
 import { verifyToken, isAdmin } from "@/lib/auth";
 import { imageBucket } from "@/lib/images";
 
-const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "video/mp4"];
 const MAX_BYTES = 4 * 1024 * 1024;
 
-// POST /api/images: upload one photo (admin only)
+// POST /api/images: upload one photo or MP4 video (admin only)
 export async function POST(req) {
   try {
     const user = await verifyToken();
@@ -19,12 +19,12 @@ export async function POST(req) {
       return NextResponse.json({ message: "File is required" }, { status: 400 });
     if (!ALLOWED_TYPES.includes(file.type))
       return NextResponse.json(
-        { message: "Use a JPG, PNG or WebP image" },
+        { message: "Use a JPG, PNG or WebP image, or an MP4 video" },
         { status: 400 }
       );
     if (file.size > MAX_BYTES)
       return NextResponse.json(
-        { message: "Image must be under 4 MB" },
+        { message: "The file must be under 4 MB" },
         { status: 400 }
       );
 

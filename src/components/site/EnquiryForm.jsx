@@ -1,11 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { services, studio, whatsappHref } from "@/lib/studio";
+import { whatsappHref } from "@/lib/studio";
+import { useBusiness } from "@/components/BusinessProvider";
 
 // Writes the visitor's answers into a WhatsApp message: no email or server needed.
 // Without a WhatsApp number the message is shown for the visitor to bring in.
-export default function EnquiryForm({ booking = false, defaultService = "", note = "" }) {
+export default function EnquiryForm({ booking = false, shoots = [], defaultService = "", note = "" }) {
+  const studio = useBusiness();
   const [preview, setPreview] = useState("");
 
   function send(event) {
@@ -19,7 +21,7 @@ export default function EnquiryForm({ booking = false, defaultService = "", note
     ];
     const message = lines.join("\n");
     if (!studio.whatsapp) setPreview(message);
-    else window.open(whatsappHref(message), "_blank", "noopener");
+    else window.open(whatsappHref(message, studio.whatsapp), "_blank", "noopener");
   }
 
   const label = "block text-sm font-medium text-gray-700";
@@ -35,7 +37,7 @@ export default function EnquiryForm({ booking = false, defaultService = "", note
               Type of event
               <select name="service" required defaultValue={defaultService} className="field mt-1">
                 <option value="" disabled>Choose one</option>
-                {services.map(({ name }) => <option key={name}>{name}</option>)}
+                {shoots.map((name, i) => <option key={i}>{name}</option>)}
               </select>
             </label>
             <label className={label}>Date<input name="date" type="date" className="field mt-1" /></label>

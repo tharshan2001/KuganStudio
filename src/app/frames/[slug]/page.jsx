@@ -6,7 +6,9 @@ import FrameModel from "@/lib/model/FrameModel";
 import PageIntro from "@/components/PageIntro";
 import FrameCard from "@/components/frames/FrameCard";
 import PriceTable from "@/components/ui/PriceTable";
-import { frameOrder, studio, whatsappHref } from "@/lib/studio";
+import { whatsappHref } from "@/lib/studio";
+import { priceRows } from "@/lib/content/format";
+import { getContent } from "@/lib/content/store";
 import FrameGallery from "@/components/frames/FrameGallery";
 
 // cache: the page and its metadata share one database query
@@ -27,6 +29,9 @@ export async function generateMetadata({ params }) {
 export default async function FramePage({ params }) {
   const frame = await getFrame((await params).slug);
   if (!frame) notFound();
+  const studio = await getContent("business");
+  const prices = await getContent("prices");
+  const { sizesTitle, moreTitle } = await getContent("pages");
 
   const { currentPrice, discountPrice } = frame.pricing ?? {};
   const options = [
@@ -83,19 +88,19 @@ export default async function FramePage({ params }) {
             ))}
           </dl>
 
-          <a href={whatsappHref(`I would like to order ${frame.name} (code ${frame.fCode}).`)} className="btn-primary mt-8 min-h-11 px-6">
+          <a href={whatsappHref(`I would like to order ${frame.name} (code ${frame.fCode}).`, studio.whatsapp)} className="btn-primary mt-8 min-h-11 px-6">
             {studio.whatsapp ? "Order on WhatsApp" : "Contact us to order"}
           </a>
 
-          <h2 className="title-card mt-10">Prices by size</h2>
-          <PriceTable rows={frameOrder.sizePrices.map(({ size, price }) => [size, `Rs. ${price.toLocaleString("en-LK")}`])} className="mt-3" />
-          <p className="mt-4 text-sm text-gray-700">Ready in {frameOrder.leadTime}. {frameOrder.delivery}</p>
+          <h2 className="title-card mt-10">{sizesTitle}</h2>
+          <PriceTable rows={priceRows(prices.frames)} className="mt-3" />
+          <p className="mt-4 text-sm text-gray-700">Ready in {prices.frameLeadTime}. {prices.frameDelivery}</p>
         </div>
       </div>
 
       {related.length > 0 && (
         <section className="container-page pb-16">
-          <h2 className="title-section mb-8">More frames</h2>
+          <h2 className="title-section mb-8">{moreTitle}</h2>
           <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
             {related.map((item) => <FrameCard key={item._id} frame={item} />)}
           </div>
