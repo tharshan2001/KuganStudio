@@ -137,9 +137,17 @@ export const faqs = [
       ["Do I need an appointment?", "No. Walk in during opening hours."],
       ["Do I get a printed copy?", "No. The photo is sent online and you receive a Studio Acknowledgement Note."],
       ["How long is it valid?", "Six months from the day it is taken."],
+      ["Do you handle the passport application?", "No. We take the photo and give you the note. You apply to the Department of Immigration yourself."],
     ],
   },
 ];
+
+// The studio only takes the photo and gives the acknowledgement note.
+// Price confirmed by the studio.
+export const passportPhoto = {
+  price: "Rs. 400",
+  officialUrl: "https://www.immigration.gov.lk/pages_e.php?id=8",
+};
 
 // WhatsApp link with a ready-written message
 export function whatsappHref(message) {

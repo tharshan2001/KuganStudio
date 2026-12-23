@@ -39,8 +39,7 @@ const Page = () => {
     {
       src: img4.src,
       alt: "A mother lifting her laughing child in a garden",
-      text: "Cherish the\nUnforgettable\nMoments",
-      side: "right",
+      text: "Cherish the\nUnforgettable Moments",
       subText: "Photography that tells your story",
     },
   ];

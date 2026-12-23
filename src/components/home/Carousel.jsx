@@ -1,10 +1,10 @@
 "use client";
 
 import React, { useEffect, useRef, useState, useCallback, useSyncExternalStore } from "react";
-import Link from "next/link";
 import { WritingText } from "../../components/home/WritingText";
 import { motion } from "framer-motion";
 import Image from "next/image";
+import { ChevronDownIcon } from "@heroicons/react/24/outline";
 
 // Helper to convert a string to camelCase
 const toPascalCase = (str) => {
@@ -106,18 +106,11 @@ const Carousel = ({ slides, autoPlay = true, autoPlayInterval = 3000 }) => {
 
             {/* Text Container */}
             {isActive && (
-              <div
-                className={`absolute inset-0 z-40 flex flex-col items-center justify-end px-4 sm:px-6 md:px-10 pb-32 text-center ${
-                  // Words sit under the faces, or beside them where the photo calls for it
-                  slide.side === "right" ? "md:items-end md:justify-center md:pb-0 md:pr-12" : ""
-                }`}
-              >
+              <div className="absolute inset-0 z-40 flex flex-col items-center justify-center px-4 sm:px-6 md:px-10 pt-52 sm:pt-56 md:pt-56 text-center">
                 {/* Main Text */}
                 <WritingText
                   text={slide.text}
-                  className={`text-white text-2xl sm:text-3xl tracking-[4px] sm:tracking-[6px] ${
-                    slide.side === "right" ? "" : "md:text-4xl lg:text-5xl md:tracking-[8px]"
-                  }`}
+                  className="text-white text-2xl sm:text-3xl md:text-5xl lg:text-6xl tracking-[6px] sm:tracking-[8px] md:tracking-[10px]"
                   spacing={14}
                   transition={{
                     duration: 1.8,
@@ -130,7 +123,7 @@ const Carousel = ({ slides, autoPlay = true, autoPlayInterval = 3000 }) => {
                 {/* Subtext */}
                 {slide.subText && (
                   <motion.span
-                    className="text-white/70 text-sm sm:text-base md:text-lg mt-4 max-w-xs sm:max-w-md md:max-w-xl normal-case"
+                    className="text-white/70 text-sm sm:text-base md:text-lg mt-4 sm:mt-6 md:mt-9 max-w-xs sm:max-w-md md:max-w-xl normal-case"
                     initial={{ opacity: 0, scale: 0.5 }}
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{
@@ -149,9 +142,16 @@ const Carousel = ({ slides, autoPlay = true, autoPlayInterval = 3000 }) => {
         );
       })}
 
-      <div className="absolute inset-x-0 bottom-12 z-50 flex justify-center">
-        <Link href="/store" className="btn-secondary min-h-11 px-6">View frames</Link>
-      </div>
+      {/* Scroll cue: says there is more below, and takes you there */}
+      <button
+        type="button"
+        aria-label="Scroll down"
+        onClick={() => window.scrollBy({ top: window.innerHeight, behavior: reducedMotion ? "auto" : "smooth" })}
+        className="absolute bottom-5 left-1/2 z-50 flex min-h-11 min-w-11 -translate-x-1/2 flex-col items-center justify-center text-white/80 hover:text-white"
+      >
+        <span className="text-xs uppercase tracking-[3px]">Scroll</span>
+        <ChevronDownIcon className="h-5 w-5 motion-safe:animate-bounce" />
+      </button>
 
     </div>
   );

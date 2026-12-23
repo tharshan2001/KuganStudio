@@ -3,7 +3,7 @@ import { CheckIcon, GiftIcon, IdentificationIcon, PhotoIcon, PrinterIcon } from 
 import PageIntro from "@/components/PageIntro";
 import ServiceImage from "@/components/site/ServiceImage";
 import PriceTable from "@/components/ui/PriceTable";
-import { frameOrder, printing } from "@/lib/studio";
+import { frameOrder, passportPhoto, printing } from "@/lib/studio";
 
 export const metadata = { title: "Services" };
 
@@ -15,9 +15,10 @@ const services = [
     id: "passport",
     name: "Passport photos",
     icon: IdentificationIcon,
-    text: "The digital studio photo for your Sri Lankan passport application.",
+    text: "Your digital photo and Studio Acknowledgement Note for a Sri Lankan passport.",
     points: ["Walk in during opening hours", "Sent online to Immigration, with no print to carry", "You get the Studio Acknowledgement Note", "Valid for six months"],
-    action: ["What to bring and fees", "/passport-photos"],
+    prices: [["Passport photo with acknowledgement note", passportPhoto.price]],
+    action: ["How it works", "/passport-photos"],
   },
   {
     id: "prints",
@@ -84,15 +85,8 @@ export default function ServicesPage() {
             <div className="space-y-4">
               <ServiceImage id={id} />
               <div className="card">
-                <h3 className="title-card">{prices ? "Prices" : "Government fee"}</h3>
-                {prices ? (
-                  <PriceTable rows={prices} className="mt-3" />
-                ) : (
-                  <>
-                    <PriceTable rows={[["10-year passport, normal", "Rs. 10,000"], ["10-year passport, urgent", "Rs. 20,000"]]} className="mt-3" />
-                    <p className="note mt-3">Paid to the Department of Immigration, not to us; under-16 fees are lower. Ask us for the photo price.</p>
-                  </>
-                )}
+                <h3 className="title-card">Prices</h3>
+                <PriceTable rows={prices} className="mt-3" />
               </div>
             </div>
           </section>
