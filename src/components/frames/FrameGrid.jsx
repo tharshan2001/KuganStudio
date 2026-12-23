@@ -1,14 +1,12 @@
-import FrameCard from "./FrameCard";
+import { connectDB } from "@/lib/mongodb";
+import FrameModel from "@/lib/model/FrameModel";
+import FrameBrowser from "./FrameBrowser";
 
 async function getFrames() {
-  const res = await fetch(
-    `${process.env.NEXT_PUBLIC_APP_URL}/api/frames`,
-    { cache: "no-store" } // SSR
-  );
-
-  if (!res.ok) return [];
-
-  return res.json();
+  await connectDB();
+  const frames = await FrameModel.find().sort({ "metadata.createdAt": -1 }).lean();
+  // Client components only accept plain values
+  return JSON.parse(JSON.stringify(frames));
 }
 
 export default async function FrameGrid() {
@@ -22,14 +20,5 @@ export default async function FrameGrid() {
     );
   }
 
-  return (
-    // Max-width container to center the grid with side padding
-    <section className="max-w-7xl mx-auto px-6 py-12 md:px-10">
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-14">
-        {frames.map((frame) => (
-          <FrameCard key={frame._id} frame={frame} />
-        ))}
-      </div>
-    </section>
-  );
+  return <FrameBrowser frames={frames} />;
 }

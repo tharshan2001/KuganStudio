@@ -1,18 +1,89 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
+import { usePathname } from "next/navigation";
+import {
+  ArrowTopRightOnSquareIcon,
+  Bars3Icon,
+  PhotoIcon,
+  PlusCircleIcon,
+  Squares2X2Icon,
+  XMarkIcon,
+} from "@heroicons/react/24/outline";
+import LogoutButton from "./LogoutButton";
+import logo from "../../../public/logoW.png";
 
-export default function AdminSidebar() {
+const items = [
+  { label: "Dashboard", href: "/admin", icon: Squares2X2Icon },
+  { label: "Frames", href: "/admin/frames", icon: PhotoIcon },
+  { label: "Add frame", href: "/admin/frames/new", icon: PlusCircleIcon },
+];
+
+export default function AdminSidebar({ email }) {
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+
+  // Editing a frame still counts as being in "Frames"
+  const isActive = (href) =>
+    href === "/admin/frames"
+      ? pathname.startsWith(href) && pathname !== "/admin/frames/new"
+      : pathname === href;
+
+  const linkClass = "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium";
+
   return (
-    <aside className="w-64 bg-black text-white p-4">
-      <h2 className="font-bold text-lg mb-6">Admin</h2>
+    <>
+      <div className="flex items-center justify-between bg-brand px-4 py-2 text-white lg:hidden">
+        <Image src={logo} alt="Kugan Studio" className="h-12 w-auto" priority />
+        <button type="button" onClick={() => setOpen(true)} aria-label="Open menu" className="p-2">
+          <Bars3Icon className="h-6 w-6" />
+        </button>
+      </div>
 
-      <nav className="space-y-2">
-        <Link href="/admin">Dashboard</Link>
-        <Link href="/admin/frames">Frames</Link>
-        <Link href="/admin/users">Users</Link>
-        <Link href="/admin/settings">Settings</Link>
-      </nav>
-    </aside>
+      {open && (
+        <div className="fixed inset-0 z-30 bg-black/40 lg:hidden" onClick={() => setOpen(false)} />
+      )}
+
+      <aside
+        className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col bg-brand text-gray-300 transition-transform lg:visible lg:trangray-x-0 ${
+          open ? "visible trangray-x-0" : "invisible -trangray-x-full"
+        }`}
+      >
+        <div className="flex items-center justify-between px-5 py-4">
+          <Image src={logo} alt="Kugan Studio" className="h-16 w-auto" priority />
+          <button type="button" onClick={() => setOpen(false)} aria-label="Close menu" className="p-2 lg:hidden">
+            <XMarkIcon className="h-5 w-5" />
+          </button>
+        </div>
+
+        <nav className="flex-1 space-y-1 px-3">
+          {items.map(({ label, href, icon: Icon }) => (
+            <Link
+              key={href}
+              href={href}
+              onClick={() => setOpen(false)}
+              aria-current={isActive(href) ? "page" : undefined}
+              className={`${linkClass} ${
+                isActive(href) ? "bg-white/10 text-white" : "hover:bg-white/5 hover:text-white"
+              }`}
+            >
+              <Icon className="h-5 w-5" />
+              {label}
+            </Link>
+          ))}
+        </nav>
+
+        <div className="space-y-2 border-t border-white/10 p-3">
+          <a href="/store" target="_blank" rel="noreferrer" className={`${linkClass} hover:bg-white/5 hover:text-white`}>
+            <ArrowTopRightOnSquareIcon className="h-5 w-5" />
+            Open website
+          </a>
+          <p className="truncate px-3 text-xs text-gray-400">{email}</p>
+          <LogoutButton />
+        </div>
+      </aside>
+    </>
   );
 }

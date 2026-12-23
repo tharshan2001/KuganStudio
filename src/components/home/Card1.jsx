@@ -11,19 +11,13 @@ import img4 from "../../assets/img4.jpeg";
 const Card1 = () => {
   return (
     <BlogCard
-      heading="Galleries"
-      subHeading="Your Brand Deserves the Best"
-      titleTop="Capture the Moment"
-      labelOne="SNAP"
-      labelTwo="SHOOT"
-      titleBottom="Perfect Photography"
-      description="Nullam tincidunt felis eget blandit aliquam. Nunc vel mollis lorem. Phasellus pharetra commodo ultricies. Mauris scelerisque elit sed arcu consectetur hendrerit et sit amet ligula."
+      title="Capture the Moment"
+      labels={["Weddings", "Ceremonies", "Celebrations"]}
       images={[
-        { src: img1.src, alt: "fresh beets", colSpan: "col-span-3", rounded: "rounded-md" },
-        { src: img3.src, alt: "asparagus", colSpan: "col-span-2 sm:col-span-1", rounded: "rounded-sm" },
-        { src: img2.src, alt: "red veggies", colSpan: "col-span-4 sm:col-span-4", rounded: "rounded-lg" },
-        { src: img4.src, alt: "carrots", colSpan: "col-span-4 sm:col-span-1", rounded: "rounded-md" },
-        { src: img4.src, alt: "carrots", colSpan: "col-span-4 sm:col-span-3", rounded: "rounded-md" },
+        { src: img1.src, alt: "A couple with their baby at a castle-themed first birthday party", colSpan: "col-span-4 sm:col-span-3" },
+        { src: img3.src, alt: "A couple holding hands in front of a temple tower", colSpan: "col-span-4 sm:col-span-1" },
+        { src: img2.src, alt: "Family showering a couple with flowers during their wedding", colSpan: "col-span-4 sm:col-span-2" },
+        { src: img4.src, alt: "A couple splashing water while sitting on rocks in a river", colSpan: "col-span-4 sm:col-span-2" },
       ]}
     />
   );

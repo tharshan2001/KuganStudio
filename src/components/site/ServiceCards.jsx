@@ -1,0 +1,22 @@
+import Image from "next/image";
+import Link from "next/link";
+import { services } from "@/lib/studio";
+
+export default function ServiceCards() {
+  return (
+    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {services.map(({ name, image, text }) => (
+        <Link key={name} href={`/book?service=${encodeURIComponent(name)}`} className="card photo-zoom block overflow-hidden p-0 transition-transform hover:-translate-y-0.5">
+          <div className="relative h-52 overflow-hidden">
+            <Image src={image} alt="" fill sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="object-cover" />
+          </div>
+          <div className="p-5">
+            <h3 className="title-card">{name}</h3>
+            <p className="mt-2 text-sm leading-relaxed text-gray-600">{text}</p>
+            <p className="mt-3 text-sm font-medium text-brand">Book this →</p>
+          </div>
+        </Link>
+      ))}
+    </div>
+  );
+}

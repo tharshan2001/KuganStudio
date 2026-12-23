@@ -57,7 +57,7 @@ const WritingText = React.forwardRef(
     return (
       <div
         ref={localRef}
-        className={`uppercase font-elegant ${className} flex flex-col items-center`}
+        className={`uppercase font-display ${className} flex flex-col items-center`}
         {...props}
       >
         {/* Main text stays uppercase */}

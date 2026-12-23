@@ -1,35 +1,35 @@
 // src/lib/auth.js
 import jwt from "jsonwebtoken";
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 
 const JWT_SECRET = process.env.JWT_SECRET;
 
 export async function verifyToken() {
-  try {
-    console.log("verifyToken called");
-    
-    if (!JWT_SECRET) {
-      console.error("❌ JWT_SECRET is not set!");
-      return null;
-    }
-    
-    const cookieStore = await cookies();
-    const token = cookieStore.get("token")?.value;
-    
-    console.log("Token from cookies:", token ? "Exists" : "Missing");
-    
-    if (!token) {
-      console.log("❌ No token found in cookies");
-      return null;
-    }
-
-    console.log("Verifying token...");
-    const decoded = jwt.verify(token, JWT_SECRET);
-    console.log("✅ Token verified successfully for user:", decoded.email);
-    
-    return decoded;
-  } catch (err) {
-    console.error("❌ JWT verification failed:", err.message);
+  if (!JWT_SECRET) {
+    console.error("JWT_SECRET is not set");
     return null;
   }
+
+  // Outside the try block, so Next.js can see that the page depends on cookies
+  const token = (await cookies()).get("token")?.value;
+  if (!token) return null;
+
+  try {
+    return jwt.verify(token, JWT_SECRET);
+  } catch (err) {
+    console.error("JWT verification failed:", err.message);
+    return null;
+  }
+}
+
+export function isAdmin(user) {
+  return user?.role === "admin";
+}
+
+// For admin pages and layouts: sends everyone else to the login page.
+export async function requireAdminPage() {
+  const user = await verifyToken();
+  if (!isAdmin(user)) redirect("/login");
+  return user;
 }

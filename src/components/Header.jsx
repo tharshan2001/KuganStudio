@@ -4,23 +4,16 @@ import React, { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
-import logo from "../../public/logoW.png";
-
-const navItems = [
-    { label: "Home", href: "/" },
-
-  { label: "Gallery", href: "/gallery" },
-  { label: "Store", href: "/store" },
-  { label: "About Us", href: "/about" },
-  { label: "Pricing", href: "/pricing" },
-];
+import logoWhite from "../../public/logoW.png";
+import { navItems } from "@/lib/studio";
 
 export default function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
   const pathname = usePathname();
-  const isHome = pathname === "/";
+  // See-through only while the home photo is behind it; navy everywhere else
+  const clear = pathname === "/" && !scrolled;
 
   useEffect(() => {
     const handleResize = () => {
@@ -42,66 +35,48 @@ export default function Header() {
 
   return (
     <header
-      className={`fixed top-0 left-0 w-full z-100 transition-all duration-300 
-        ${
-          isHome
-            ? scrolled
-              ? "bg-white/90 shadow-lg border-b-1px border-gray/50"
-              : "bg-transparent"
-            : "bg-gray-900  shadow-lg"
-        }
-      `}
+      className={`fixed top-0 left-0 w-full z-100 transition-colors duration-300 ${
+        clear ? "bg-transparent" : "bg-brand shadow-md"
+      }`}
     >
-      <nav className="container mx-auto px-4 py-2 flex items-center justify-between">
+      <nav className="container-page flex h-20 items-center justify-between">
         {/* Logo */}
         <Link href="/" className="relative inline-block">
           <div className="absolute inset-0 rounded-full bg-black/10 blur-xl"></div>
           <Image
-            src={logo}
-            alt="Frame Studio Logo"
-            className="relative h-19 w-auto"
+            src={logoWhite}
+            alt="Kugan Studio"
+            className="relative h-16 w-auto"
             priority
           />
         </Link>
 
         {/* Desktop Navigation */}
-        <ul className="hidden lg:flex items-center justify-center flex-1 space-x-12">
+        <ul className="hidden lg:flex items-center justify-end flex-1 space-x-6">
           {navItems.map((item, index) => (
             <li key={index} className="relative group">
               <Link
                 href={item.href}
-                className={`text-[13px] font-semi-bold uppercase transition-colors duration-200
-                  ${
-                    scrolled
-                      ? "text-black/90 "
-                      : "text-white "
-                  }
-                `}
+                className="text-sm font-medium uppercase tracking-wide text-white"
               >
                 {item.label}
-                <div className="h-0.5 mt-1 w-0 group-hover:w-full transition-all duration-300 bg-white" />
+                <div className="h-0.5 mt-1 w-0 group-hover:w-full group-focus-within:w-full transition-all duration-300 bg-accent-bright" />
               </Link>
             </li>
           ))}
         </ul>
 
-        {/* Desktop Book Us */}
-        <div className="hidden lg:flex">
-          <Link
-            href="/book-us"
-            className="px-6 py-2 text-[12px] uppercase rounded-full transition-all duration-300 hover:shadow-lg"
-            style={{ backgroundColor: "#F16D34", color: "#ffffff" }}
-          >
-            Book Us
-          </Link>
-        </div>
+        <Link href="/book" className="btn-primary ml-6 hidden lg:inline-flex">
+          Book now
+        </Link>
 
         {/* Mobile menu button */}
         <button
           type="button"
           onClick={() => setMobileOpen(!mobileOpen)}
-          className="lg:hidden p-2 rounded-md hover:bg-gray-100"
+          className="lg:hidden p-2 rounded-md ml-auto hover:bg-black/10"
           aria-label="Toggle menu"
+          aria-expanded={mobileOpen}
         >
           <svg
             className="w-6 h-6 text-white"
@@ -129,9 +104,9 @@ export default function Header() {
 
         {/* Mobile Navigation */}
         {mobileOpen && (
-          <div className="lg:hidden absolute top-full right-0 w-[300px] py-1 border-t border-gray-100/10 bg-white/70 z-50 animate-fadeIn">
+          <div className="lg:hidden absolute top-full right-0 w-[300px] py-1 border-t border-gray-100/10 bg-white shadow-lg z-50">
             <ul className="space-y-2">
-              {navItems.map((item, index) => (
+              {[...navItems, { label: "Book now", href: "/book" }].map((item, index) => (
                 <li
                   key={index}
                   className="border-b border-gray-100 last:border-b-0 group"
@@ -139,23 +114,13 @@ export default function Header() {
                   <Link
                     href={item.href}
                     onClick={() => setMobileOpen(false)}
-                    className="block px-4 py-3 text-lg font-semibold uppercase text-gray-800 hover:text-[#F2CC0F] transition-colors duration-200 relative"
+                    className="block px-4 py-3 text-base font-medium uppercase text-brand hover:text-accent transition-colors duration-200 relative"
                   >
                     {item.label}
-                    <div className="h-0.5 w-0 group-hover:w-full bg-gray-700 transition-all duration-300 absolute bottom-0 left-0" />
+                    <div className="h-0.5 w-0 group-hover:w-full bg-accent transition-all duration-300 absolute bottom-0 left-0" />
                   </Link>
                 </li>
               ))}
-              <li className="pt-4 px-4">
-                <Link
-                  href="/book-us"
-                  onClick={() => setMobileOpen(false)}
-                  className="block w-full text-center px-6 py-3 text-lg font-semibold uppercase rounded-full transition-all duration-300"
-                  style={{ backgroundColor: "#ffffff", color: "#212121" }}
-                >
-                  Book Us
-                </Link>
-              </li>
             </ul>
           </div>
         )}
