@@ -54,7 +54,9 @@ export default async function FramePage({ params }) {
         }
       />
       <div className="container-page grid gap-10 section-compact md:grid-cols-2">
-        <FrameGallery images={[...(frame.images ?? [])]} name={frame.name} />
+        <div>
+          <FrameGallery key={frame.slug} images={[...(frame.images ?? [])]} name={frame.name} tryImage={frame.tryImage} />
+        </div>
 
         <div>
           <p className="text-2xl font-bold">

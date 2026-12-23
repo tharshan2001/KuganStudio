@@ -20,6 +20,7 @@ const FrameModelSchema = new mongoose.Schema({
   matTypes: [{ type: String }],
 
   images: [{ type: String }], 
+  tryImage: { type: String }, // see-through frame cut-out for "Try it with your photo"
 
   pricing: {
     currentPrice: { type: Number, default: null },

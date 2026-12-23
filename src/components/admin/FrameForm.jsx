@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Photo from "@/components/Photo";
+import { findOpening } from "@/lib/frameOpening";
 
 const MAX_SIDE = 1600;
 
@@ -24,6 +25,28 @@ async function compress(file) {
   return new File([blob], file.name.replace(/\.\w+$/, "") + ".jpg", {
     type: "image/jpeg",
   });
+}
+
+// The try-it cut-out keeps its transparency, so it stays a PNG
+async function cutOut(file) {
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, 1200 / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(bitmap.width * scale);
+  canvas.height = Math.round(bitmap.height * scale);
+  canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  if (!findOpening(canvas)) throw new Error("The middle of the frame must be see-through (a PNG cut-out)");
+  const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+  return new File([blob], "cutout.png", { type: "image/png" });
+}
+
+async function upload(file) {
+  const body = new FormData();
+  body.append("file", file);
+  const res = await fetch("/api/images", { method: "POST", body });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.message);
+  return data.url;
 }
 
 const toList = (text) =>
@@ -71,6 +94,7 @@ export default function FrameForm({ frame }) {
     customizable: frame?.availability?.customizable ?? true,
   });
   const [images, setImages] = useState(frame?.images ?? []);
+  const [tryImage, setTryImage] = useState(frame?.tryImage ?? "");
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -94,13 +118,25 @@ export default function FrameForm({ frame }) {
     setUploading(true);
     try {
       for (const file of files) {
-        const body = new FormData();
-        body.append("file", await compress(file));
-        const res = await fetch("/api/images", { method: "POST", body });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.message);
-        setImages((list) => [...list, data.url]);
+        const url = await upload(await compress(file));
+        setImages((list) => [...list, url]);
       }
+    } catch (err) {
+      setError(err.message || "Upload failed");
+    } finally {
+      setUploading(false);
+      input.value = "";
+    }
+  }
+
+  async function handleCutOut(e) {
+    const input = e.target;
+    const file = input.files[0];
+    if (!file) return;
+    setError("");
+    setUploading(true);
+    try {
+      setTryImage(await upload(await cutOut(file)));
     } catch (err) {
       setError(err.message || "Upload failed");
     } finally {
@@ -130,6 +166,7 @@ export default function FrameForm({ frame }) {
       matTypes: toList(values.matTypes),
       specifications: toSpecs(values.specifications),
       images,
+      tryImage,
     };
     const { inStock, customizable } = values;
     const body = frame
@@ -227,6 +264,20 @@ export default function FrameForm({ frame }) {
             </li>
           ))}
         </ul>
+      </div>
+
+      <div>
+        <Field label="Try-it cut-out" hint="PNG of the empty frame, seen from the front, with a see-through middle">
+          <input type="file" accept="image/png,image/webp" onChange={handleCutOut} disabled={uploading} className={inputClass} />
+        </Field>
+        {tryImage && (
+          <div className="mt-3 w-24">
+            <div className="relative h-24 w-24">
+              <Photo src={tryImage} alt="" sizes="96px" className="rounded border object-contain" />
+            </div>
+            <button type="button" onClick={() => setTryImage("")} className="mt-1 text-sm text-red-600">Remove</button>
+          </div>
+        )}
       </div>
 
       <div className="flex gap-6 text-sm">

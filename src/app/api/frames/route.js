@@ -15,6 +15,7 @@ const UPDATABLE_FIELDS = [
   "displayTypes",
   "matTypes",
   "images",
+  "tryImage",
   "pricing",
   "specifications",
   "availability",
@@ -105,6 +106,7 @@ export async function POST(req) {
         ? body.matTypes
         : JSON.parse(body.matTypes || "[]"),
       images: Array.isArray(body.images) ? body.images : [],
+      tryImage: body.tryImage || "",
       pricing: {
         currentPrice:
           typeof body.currentPrice === "number"
