@@ -3,11 +3,13 @@ import { CheckIcon } from "@heroicons/react/24/outline";
 import PageIntro from "@/components/PageIntro";
 import { getContent } from "@/lib/content/store";
 import { pageMetadata } from "@/lib/content/metadata";
+import { hasAlbums } from "@/lib/albums";
 
 export const generateMetadata = () => pageMetadata("packages");
 
 export default async function PackagesPage() {
   const { title, lead, items } = await getContent("packages");
+  const albums = await hasAlbums();
 
   return (
     <>
@@ -30,6 +32,11 @@ export default async function PackagesPage() {
             </div>
           ))}
         </div>
+        {albums && (
+          <p className="mt-8 text-center">
+            <Link href="/albums" className="link inline-flex min-h-11 items-center">See our album designs →</Link>
+          </p>
+        )}
       </section>
     </>
   );

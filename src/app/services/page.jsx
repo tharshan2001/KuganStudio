@@ -6,6 +6,7 @@ import PriceTable from "@/components/ui/PriceTable";
 import { lines, priceRows, rupees } from "@/lib/content/format";
 import { getContent } from "@/lib/content/store";
 import { pageMetadata } from "@/lib/content/metadata";
+import { hasAlbums } from "@/lib/albums";
 
 export const generateMetadata = () => pageMetadata("services");
 
@@ -20,6 +21,8 @@ const layout = [
 export default async function ServicesPage() {
   const content = await getContent("services");
   const prices = await getContent("prices");
+  const { albumsTitle, albumsLead } = await getContent("pages");
+  const albums = await hasAlbums();
   const rows = {
     passport: [["Passport photo with acknowledgement note", rupees(prices.passport)]],
     prints: priceRows(prices.photos),
@@ -74,6 +77,16 @@ export default async function ServicesPage() {
           </section>
         ))}
       </div>
+
+      {albums && (
+        <section className="container-page section-compact flex flex-col gap-4 border-t border-gray-200 md:flex-row md:items-center md:justify-between">
+          <div>
+            <h2 className="title-section">{albumsTitle}</h2>
+            <p className="text-lead mt-2">{albumsLead}</p>
+          </div>
+          <Link href="/albums" className="btn-primary min-h-11 shrink-0 px-6">See our albums</Link>
+        </section>
+      )}
 
       <section className="bg-gray-100">
         <div className="container-page section-compact">

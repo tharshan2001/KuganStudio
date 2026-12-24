@@ -20,7 +20,7 @@ export default async function BookPage({ searchParams }) {
     <>
       <PageIntro title={bookTitle} lead={bookLead || automatic} />
       <div className="container-page max-w-3xl section-compact">
-        <EnquiryForm booking shoots={shoots} defaultService={service} note={chosen ? `I am interested in the ${chosen} package.` : ""} />
+        <EnquiryForm booking shoots={shoots} defaultService={service} note={chosen ? `I am interested in the ${chosen} package.` : query.album ? "I am interested in an album." : ""} />
       </div>
     </>
   );

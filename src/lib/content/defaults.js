@@ -27,6 +27,7 @@ export const defaults = {
     film4: photo("c2", "A couple walking hand in hand along a corridor"),
     servicesTitle: "Our services",
     shootsTitle: "Photo shoots",
+    albumsTitle: "Album design",
     visitTitle: "Visit the studio",
   },
   shoots: {
@@ -197,6 +198,8 @@ export const defaults = {
     contactLead: "",
     bookTitle: "Book a date",
     bookLead: "",
+    albumsTitle: "Album design",
+    albumsLead: "Every page is laid out in our studio, then printed and bound.",
     storeTitle: "Frames Collection",
     storeLead: "Choose from classic, coloured, designer and premium wall photo frames to beautifully display your memories.",
     storePhoto: photo("store", "Framed photographs on a table"),
@@ -226,6 +229,7 @@ export const defaults = {
       { label: "Book a date", href: "/book", hidden: false },
       { label: "Passport photos", href: "/passport-photos", hidden: false },
       { label: "Printing", href: "/printing", hidden: false },
+      { label: "Albums", href: "/albums", hidden: false },
       { label: "FAQ", href: "/faq", hidden: false },
       { label: "Privacy", href: "/privacy", hidden: false },
       { label: "Terms", href: "/terms", hidden: false },
@@ -234,6 +238,8 @@ export const defaults = {
   search: {
     homeTitle: "Photography and Frames",
     homeDescription: "",
+    albumsTitle: "Album Design",
+    albumsDescription: "Wedding and ceremony photo albums designed at Kugan Studio.",
     aboutTitle: "About Us",
     aboutDescription: "",
     bookTitle: "Book a date",

@@ -3,6 +3,7 @@ import mongoose from "mongoose";
 import {
   ArrowTopRightOnSquareIcon,
   BanknotesIcon,
+  BookOpenIcon,
   CheckCircleIcon,
   FolderIcon,
   PhotoIcon,
@@ -14,6 +15,7 @@ import { requireAdminPage } from "@/lib/auth";
 import { connectDB } from "@/lib/mongodb";
 import FrameModel from "@/lib/model/FrameModel";
 import ContentModel from "@/lib/model/ContentModel";
+import AlbumModel from "@/lib/model/AlbumModel";
 import PageHeader from "@/components/admin/PageHeader";
 import { sections } from "@/lib/content/schema";
 import { getStored } from "@/lib/content/store";
@@ -22,6 +24,7 @@ const tasks = [
   ["Change a price", "Prints, cups and frame sizes", "/admin/content/prices", BanknotesIcon],
   ["Add a frame", "Photo, name and price", "/admin/frames/new", PlusCircleIcon],
   ["Add gallery photos", "Show your latest work", "/admin/content/gallery", RectangleStackIcon],
+  ["Add an album", "Show a finished design", "/admin/albums/new", BookOpenIcon],
   ["Add a review", "In the customer's own words", "/admin/content/reviews", StarIcon],
 ];
 
@@ -44,7 +47,7 @@ export default async function AdminDashboard() {
   await requireAdminPage();
   await connectDB();
 
-  const [frameCount, outCount, wrongCount, wrong, newest, categories, contents, library, business, gallery, reviews] = await Promise.all([
+  const [frameCount, outCount, wrongCount, wrong, newest, categories, contents, library, business, gallery, reviews, albumCount, publishedCount, newestAlbums] = await Promise.all([
     FrameModel.countDocuments(),
     FrameModel.countDocuments(OUT),
     FrameModel.countDocuments(WRONG),
@@ -56,6 +59,9 @@ export default async function AdminDashboard() {
     getStored("business"),
     getStored("gallery"),
     getStored("reviews"),
+    AlbumModel.countDocuments(),
+    AlbumModel.countDocuments({ published: true }),
+    AlbumModel.find().sort({ updatedAt: -1 }).limit(SHOWN).select("title updatedAt").lean(),
   ]);
 
   const saved = new Set(contents.map((doc) => doc.key));
@@ -73,6 +79,7 @@ export default async function AdminDashboard() {
 
   const stats = [
     ["Frames", frameCount, outCount ? `${outCount} out of stock` : "All in stock", "/admin/frames", PhotoIcon],
+    ["Albums", albumCount, `${publishedCount} published`, "/admin/albums", BookOpenIcon],
     ["Gallery photos", gallery.items.length, "On the Gallery page", "/admin/content/gallery", RectangleStackIcon],
     ["Reviews", realReviews, realReviews ? "Agreed by customers" : "None yet", "/admin/content/reviews", StarIcon],
     ["Uploaded files", library[0]?.count ?? 0, `${((library[0]?.bytes ?? 0) / 1048576).toFixed(1)} MB used`, "/admin/media", FolderIcon],
@@ -81,6 +88,7 @@ export default async function AdminDashboard() {
   const recent = [
     ...contents.filter((doc) => Object.hasOwn(sections, doc.key)).map((doc) => [sections[doc.key].title, `/admin/content/${doc.key}`, doc.updatedAt]),
     ...newest.map((frame) => [`Frame: ${frame.name}`, `/admin/frames/${frame.slug}`, frame.metadata?.updatedAt]),
+    ...newestAlbums.map((album) => [`Album: ${album.title}`, `/admin/albums/${album._id}`, album.updatedAt]),
   ]
     .filter(([, , date]) => date)
     .sort((a, b) => new Date(b[2]) - new Date(a[2]))
@@ -101,7 +109,7 @@ export default async function AdminDashboard() {
         </a>
       </PageHeader>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
         {tasks.map(([title, text, href, Icon]) => (
           <Link key={href} href={href} className="card flex items-center gap-3 transition-colors hover:border-accent">
             <Icon className="h-7 w-7 shrink-0 text-accent" />
@@ -135,7 +143,7 @@ export default async function AdminDashboard() {
         </section>
       )}
 
-      <div className="mt-6 grid grid-cols-2 gap-4 xl:grid-cols-4">
+      <div className="mt-6 grid grid-cols-2 gap-4 xl:grid-cols-5">
         {stats.map(([label, value, note, href, Icon]) => (
           <Link key={label} href={href} className="card transition-colors hover:border-brand">
             <span className="flex items-center justify-between gap-2 text-sm text-gray-500">

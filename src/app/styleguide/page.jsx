@@ -1,7 +1,8 @@
+import { notFound } from "next/navigation";
 import PageIntro from "@/components/PageIntro";
 import PriceTable from "@/components/ui/PriceTable";
 
-// A living reference for DESIGN.md. Not linked from the site or listed in search.
+// A living reference for DESIGN.md. Only shown while developing (npm run dev).
 export const metadata = { title: "Style guide", robots: { index: false, follow: false } };
 
 const colours = [
@@ -27,6 +28,7 @@ function Block({ title, children }) {
 }
 
 export default function StyleGuidePage() {
+  if (process.env.NODE_ENV === "production") notFound();
   return (
     <>
       <PageIntro title="Style guide" lead="The colours, type and components every page is built from." />

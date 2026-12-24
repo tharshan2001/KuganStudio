@@ -77,7 +77,7 @@ Where things live:
 | Tokens and component classes | `src/app/globals.css` |
 | Shared React components | `src/components/ui/`, `src/components/site/`, `src/components/PageIntro.jsx` |
 | Studio details, services, prices, FAQ | `src/lib/studio.js` |
-| Living reference | `/styleguide` |
+| Living reference | `/styleguide` (only with `npm run dev`) |
 
 ## Colour
 

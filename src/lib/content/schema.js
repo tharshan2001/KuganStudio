@@ -94,6 +94,7 @@ export const sections = {
       { key: "film4", label: "Right photo (tall)", type: "image" },
       { key: "servicesTitle", label: "Services heading", type: "text", required: true, group: "Other headings" },
       { key: "shootsTitle", label: "Photo shoots heading", type: "text", required: true },
+      { key: "albumsTitle", label: "Albums heading", type: "text", required: true },
       { key: "visitTitle", label: "Visit heading", type: "text", required: true },
     ],
   },
@@ -267,6 +268,8 @@ export const sections = {
       text("contactLead", "Line under the heading", { hint: auto }),
       heading("bookTitle", "Page heading", { group: "Booking page" }),
       text("bookLead", "Line under the heading", { hint: auto }),
+      heading("albumsTitle", "Page heading", { group: "Albums page" }),
+      long("albumsLead", "Line under the heading"),
       heading("storeTitle", "Page heading", { group: "Frame store" }),
       long("storeLead", "Line under the heading"),
       { key: "storePhoto", label: "Header photo", type: "image" },
@@ -303,7 +306,7 @@ export const sections = {
     fields: [
       heading("homeTitle", "Words after the studio's name", { group: "Home page" }),
       long("homeDescription", "Description", { hint: auto }),
-      ...[["about", "About page"], ["book", "Booking page"], ["contact", "Contact page"], ["faq", "FAQ page"], ["gallery", "Gallery page"], ["packages", "Packages page"], ["passport", "Passport photos page"], ["printing", "Printing page"], ["privacy", "Privacy page"], ["services", "Services page"], ["shoots", "Photo shoots page"], ["store", "Frame store"], ["terms", "Terms page"]].flatMap(searchPage),
+      ...[["about", "About page"], ["albums", "Albums page"], ["book", "Booking page"], ["contact", "Contact page"], ["faq", "FAQ page"], ["gallery", "Gallery page"], ["packages", "Packages page"], ["passport", "Passport photos page"], ["printing", "Printing page"], ["privacy", "Privacy page"], ["services", "Services page"], ["shoots", "Photo shoots page"], ["store", "Frame store"], ["terms", "Terms page"]].flatMap(searchPage),
     ],
   },
 };

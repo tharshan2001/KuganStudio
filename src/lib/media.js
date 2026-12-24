@@ -1,6 +1,7 @@
 import { connectDB } from "@/lib/mongodb";
 import ContentModel from "@/lib/model/ContentModel";
 import FrameModel from "@/lib/model/FrameModel";
+import AlbumModel from "@/lib/model/AlbumModel";
 import { sections } from "@/lib/content/schema";
 
 // The uploaded files mentioned anywhere inside a value
@@ -9,7 +10,7 @@ export const uploadIds = (value) => [...JSON.stringify(value ?? null).matchAll(/
 // Where each uploaded file is used: on the site now, or only in an earlier version
 export async function mediaUse() {
   await connectDB();
-  const [contents, frames] = await Promise.all([ContentModel.find().lean(), FrameModel.find().lean()]);
+  const [contents, frames, albums] = await Promise.all([ContentModel.find().lean(), FrameModel.find().lean(), AlbumModel.find().lean()]);
   const now = new Map();
   const earlier = new Set();
   const add = (id, place) => now.set(id, (now.get(id) ?? new Set()).add(place));
@@ -19,6 +20,7 @@ export async function mediaUse() {
     uploadIds(doc.history).forEach((id) => earlier.add(id));
   }
   for (const frame of frames) uploadIds(frame).forEach((id) => add(id, `Frame: ${frame.name}`));
+  for (const album of albums) uploadIds(album).forEach((id) => add(id, `Album: ${album.title}`));
 
   return { now, earlier };
 }
