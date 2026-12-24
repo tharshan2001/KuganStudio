@@ -21,7 +21,7 @@ function TextField({ field, value, onChange }) {
 // One field of any type. onChange takes an updater function.
 function Field({ field, value, onChange, locked, builtins, original, onBusy }) {
   if (field.type === "image" || field.type === "video") {
-    return <MediaField label={field.label} video={field.type === "video"} decorative={field.decorative} asIs={field.asIs} hint={field.hint} value={value} original={original} builtins={builtins} onChange={onChange} onBusy={onBusy} />;
+    return <MediaField label={field.label} video={field.type === "video"} decorative={field.decorative} asIs={field.asIs} format={field.format} hint={field.hint} value={value} original={original} builtins={builtins} onChange={onChange} onBusy={onBusy} />;
   }
   if (field.type === "list") {
     return <ListField field={field} value={value} onChange={onChange} locked={locked} builtins={builtins} onBusy={onBusy} />;

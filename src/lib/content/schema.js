@@ -283,7 +283,7 @@ export const sections = {
       { key: "intro", label: "Play the opening animation (once a day for each visitor)", type: "checkbox", group: "Opening animation" },
       text("introLine", "Small line above the logo", { hint: "leave empty for none" }),
       { key: "icon", label: "Browser tab icon", type: "image", decorative: true, asIs: true, group: "Browser and sharing", hint: "a square PNG" },
-      { key: "shareImage", label: "Picture shown when a link to the site is shared", type: "image" },
+      { key: "shareImage", label: "Picture shown when a link to the site is shared", type: "image", format: "jpeg" },
     ],
   },
   menus: {

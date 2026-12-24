@@ -8,7 +8,7 @@ const MAX_VIDEO = 4 * 1024 * 1024;
 
 // A photo or video, and the point that must stay visible when it is cropped.
 // onChange takes an updater, so a slow upload never overwrites newer edits.
-export default function MediaField({ label, video = false, decorative = false, asIs = false, hint, value, original, builtins, onChange, onBusy }) {
+export default function MediaField({ label, video = false, decorative = false, asIs = false, format, hint, value, original, builtins, onChange, onBusy }) {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const media = value ?? { src: "", alt: "", x: 50, y: 50 };
@@ -26,7 +26,7 @@ export default function MediaField({ label, video = false, decorative = false, a
     onBusy(1);
     try {
       if (video && file.size > MAX_VIDEO) throw new Error("The video must be under 4 MB");
-      set({ src: await upload(video || asIs ? file : await compress(file)), x: 50, y: 50 });
+      set({ src: await upload(video || asIs ? file : await compress(file), format), x: 50, y: 50 });
     } catch (err) {
       setError(err.message || "Upload failed");
     } finally {

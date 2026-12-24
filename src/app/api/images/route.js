@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { verifyToken, isAdmin } from "@/lib/auth";
 import { imageBucket } from "@/lib/images";
+import { optimizeImage } from "@/lib/optimizeImage";
 
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "video/mp4"];
 const MAX_BYTES = 4 * 1024 * 1024;
@@ -14,7 +15,8 @@ export async function POST(req) {
     if (!isAdmin(user))
       return NextResponse.json({ message: "Forbidden" }, { status: 403 });
 
-    const file = (await req.formData()).get("file");
+    const form = await req.formData();
+    const file = form.get("file");
     if (!file || typeof file === "string")
       return NextResponse.json({ message: "File is required" }, { status: 400 });
     if (!ALLOWED_TYPES.includes(file.type))
@@ -28,10 +30,22 @@ export async function POST(req) {
         { status: 400 }
       );
 
-    const bytes = Buffer.from(await file.arrayBuffer());
+    let bytes = Buffer.from(await file.arrayBuffer());
+    let type = file.type;
+    let name = file.name;
+    if (type !== "video/mp4") {
+      try {
+        const image = await optimizeImage(bytes, form.get("format"));
+        ({ bytes, type } = image);
+        name = name.replace(/\.\w+$/, "") + image.extension;
+      } catch {
+        return NextResponse.json({ message: "That image could not be read" }, { status: 400 });
+      }
+    }
+
     const bucket = await imageBucket();
-    const upload = bucket.openUploadStream(file.name, {
-      metadata: { contentType: file.type },
+    const upload = bucket.openUploadStream(name, {
+      metadata: { contentType: type },
     });
     await new Promise((resolve, reject) => {
       upload.once("finish", resolve).once("error", reject);
