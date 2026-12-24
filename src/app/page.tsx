@@ -22,11 +22,11 @@ const Page = async () => {
       <Card1 content={home} />
       <Card2 content={home} />
       <section className="container-page section">
-        <h2 className="title-section mb-10">{home.servicesTitle}</h2>
-        <InStudio />
-        <div className="mt-8 text-center">
-          <Link href="/services" className="btn-primary min-h-11 px-6">View all services</Link>
+        <div className="mb-10 flex flex-wrap items-center justify-between gap-x-4">
+          <h2 className="title-section">{home.servicesTitle}</h2>
+          <Link href="/services" className="link inline-flex min-h-11 items-center">View all services →</Link>
         </div>
+        <InStudio />
       </section>
       <section className="container-page section">
         <h2 className="title-section mb-10">{home.shootsTitle}</h2>
