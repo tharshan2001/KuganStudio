@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Photo from "@/components/Photo";
+import SaveBar from "./SaveBar";
 import { findOpening } from "@/lib/frameOpening";
 import { compress, upload } from "@/lib/upload";
 
@@ -69,6 +70,9 @@ export default function FrameForm({ frame }) {
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  // What the form opened with, to tell whether anything changed
+  const [opened] = useState(() => JSON.stringify([values, images, tryImage]));
+  const dirty = JSON.stringify([values, images, tryImage]) !== opened;
 
   const bind = (key) => ({
     value: values[key],
@@ -260,18 +264,9 @@ export default function FrameForm({ frame }) {
         </label>
       </div>
 
-      {error && <p role="alert" className="rounded-lg bg-red-100 p-3 text-sm text-red-700">{error}</p>}
-
-      <div className="flex items-center gap-4">
-        <button
-          type="submit"
-          disabled={saving || uploading}
-          className="btn-primary"
-        >
-          {saving ? "Saving…" : "Save frame"}
-        </button>
-        <Link href="/admin/frames" className="text-sm text-gray-600">Cancel</Link>
-      </div>
+      <SaveBar dirty={dirty} saving={saving} disabled={uploading} label="Save frame" status={error ? { ok: false, message: error } : null}>
+        <Link href="/admin/frames" className="text-gray-600">Cancel</Link>
+      </SaveBar>
     </form>
   );
 }

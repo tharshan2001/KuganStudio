@@ -6,24 +6,74 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import {
   ArrowTopRightOnSquareIcon,
+  BanknotesIcon,
   Bars3Icon,
-  PencilSquareIcon,
+  BuildingStorefrontIcon,
+  CameraIcon,
+  ChevronDownIcon,
+  DocumentDuplicateIcon,
+  FolderIcon,
+  GiftIcon,
+  HomeIcon,
+  ListBulletIcon,
+  MagnifyingGlassIcon,
   PhotoIcon,
-  PlusCircleIcon,
+  PrinterIcon,
+  QuestionMarkCircleIcon,
   RectangleStackIcon,
+  ShieldCheckIcon,
   Squares2X2Icon,
+  StarIcon,
+  SwatchIcon,
+  UserGroupIcon,
   XMarkIcon,
 } from "@heroicons/react/24/outline";
 import LogoutButton from "./LogoutButton";
 import { useSite } from "@/components/BusinessProvider";
 import { sections } from "@/lib/content/schema";
 
-const items = [
-  { label: "Dashboard", href: "/admin", icon: Squares2X2Icon },
-  { label: "Frames", href: "/admin/frames", icon: PhotoIcon },
-  { label: "Add frame", href: "/admin/frames/new", icon: PlusCircleIcon },
-  ...Object.entries(sections).map(([key, { title }]) => ({ label: title, href: `/admin/content/${key}`, icon: PencilSquareIcon })),
-  { label: "Media library", href: "/admin/media", icon: RectangleStackIcon },
+const content = (key, icon) => ({ label: sections[key].title, href: `/admin/content/${key}`, icon });
+
+const dashboard = { label: "Dashboard", href: "/admin", icon: Squares2X2Icon };
+
+// Grouped by what the owner is trying to do, everyday tasks first.
+// The groups that are rarely needed start closed.
+const groups = [
+  {
+    title: "Sell",
+    open: true,
+    items: [
+      { label: "Frames", href: "/admin/frames", icon: PhotoIcon },
+      content("prices", BanknotesIcon),
+      content("packages", GiftIcon),
+    ],
+  },
+  {
+    title: "Pages",
+    open: true,
+    items: [
+      content("home", HomeIcon),
+      content("shoots", CameraIcon),
+      content("services", PrinterIcon),
+      content("gallery", RectangleStackIcon),
+      content("about", UserGroupIcon),
+      content("pages", DocumentDuplicateIcon),
+    ],
+  },
+  {
+    title: "Customer info",
+    items: [content("reviews", StarIcon), content("faq", QuestionMarkCircleIcon), content("legal", ShieldCheckIcon)],
+  },
+  {
+    title: "Settings",
+    items: [
+      content("business", BuildingStorefrontIcon),
+      content("brand", SwatchIcon),
+      content("menus", ListBulletIcon),
+      content("search", MagnifyingGlassIcon),
+      { label: "Media library", href: "/admin/media", icon: FolderIcon },
+    ],
+  },
 ];
 
 export default function AdminSidebar({ email }) {
@@ -31,13 +81,23 @@ export default function AdminSidebar({ email }) {
   const [open, setOpen] = useState(false);
   const logo = useSite().brand.logo.src;
 
-  // Editing a frame still counts as being in "Frames"
-  const isActive = (href) =>
-    href === "/admin/frames"
-      ? pathname.startsWith(href) && pathname !== "/admin/frames/new"
-      : pathname === href;
+  // Adding or editing a frame still counts as being in "Frames"
+  const isActive = (href) => (href === "/admin/frames" ? pathname.startsWith(href) : pathname === href);
 
-  const linkClass = "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium";
+  const linkClass = "flex items-center gap-3 rounded-lg px-3 py-1.5 text-sm font-medium max-lg:py-2.5";
+
+  const link = ({ label, href, icon: Icon }) => (
+    <Link
+      key={href}
+      href={href}
+      onClick={() => setOpen(false)}
+      aria-current={isActive(href) ? "page" : undefined}
+      className={`${linkClass} ${isActive(href) ? "bg-white/10 text-white" : "hover:bg-white/5 hover:text-white"}`}
+    >
+      <Icon className="h-5 w-5 shrink-0" />
+      {label}
+    </Link>
+  );
 
   return (
     <>
@@ -64,21 +124,21 @@ export default function AdminSidebar({ email }) {
           </button>
         </div>
 
-        <nav className="flex-1 space-y-1 overflow-y-auto px-3">
-          {items.map(({ label, href, icon: Icon }) => (
-            <Link
-              key={href}
-              href={href}
-              onClick={() => setOpen(false)}
-              aria-current={isActive(href) ? "page" : undefined}
-              className={`${linkClass} ${
-                isActive(href) ? "bg-white/10 text-white" : "hover:bg-white/5 hover:text-white"
-              }`}
-            >
-              <Icon className="h-5 w-5" />
-              {label}
-            </Link>
-          ))}
+        <nav aria-label="Admin" className="flex-1 overflow-y-auto px-3 pb-3">
+          {link(dashboard)}
+          {groups.map(({ title, open: startsOpen, items }) => {
+            const current = items.some((item) => isActive(item.href));
+            return (
+              // The key reopens a closed group when you arrive on one of its pages
+              <details key={`${title}${current}`} open={startsOpen || current} className="group mt-3">
+                <summary className="flex cursor-pointer list-none items-center justify-between rounded-lg px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-gray-300/70 hover:text-white [&::-webkit-details-marker]:hidden">
+                  {title}
+                  <ChevronDownIcon className="h-4 w-4 transition-transform group-open:rotate-180" />
+                </summary>
+                <div className="mt-1 space-y-0.5">{items.map(link)}</div>
+              </details>
+            );
+          })}
         </nav>
 
         <div className="space-y-2 border-t border-white/10 p-3">

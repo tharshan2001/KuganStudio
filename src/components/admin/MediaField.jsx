@@ -93,7 +93,7 @@ export default function MediaField({ label, video = false, decorative = false, a
       {busy && <p className="text-sm text-gray-500">Uploading…</p>}
       {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
       {original && media.src !== original.src && (
-        <button type="button" onClick={() => onChange(() => original)} className="text-sm text-red-600">Go back to the original</button>
+        <button type="button" onClick={() => onChange(() => original)} className="text-sm font-medium text-brand">Restore original {video ? "video" : "photo"}</button>
       )}
 
       {!video && !decorative && (
