@@ -44,7 +44,7 @@ export default async function MediaPage({ searchParams }) {
           );
         })}
       </ul>
-      <Pagination {...paging} path="/admin/media" />
+      <Pagination {...paging} sticky path="/admin/media" />
     </>
   );
 }

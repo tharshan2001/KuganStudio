@@ -7,7 +7,7 @@ function numbers(page, pages) {
   return wanted.flatMap((n, i) => (i && n - wanted[i - 1] > 1 ? [null, n] : [n]));
 }
 
-export default function Pagination({ page, pages, size, total, skip, path, query = {}, hash = "", param = "page" }) {
+export default function Pagination({ page, pages, size, total, skip, path, query = {}, hash = "", param = "page", sticky = false }) {
   if (pages <= 1) return null;
   const href = (n) => listUrl(path, { ...query, [param]: n === 1 ? "" : n }) + hash;
   const base = "inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg px-3 text-sm font-medium";
@@ -16,8 +16,9 @@ export default function Pagination({ page, pages, size, total, skip, path, query
     enabled ? <Link href={href(n)} className={link}>{label}</Link> : <span aria-disabled="true" className={`${base} text-gray-400`}>{label}</span>;
 
   return (
-    <nav aria-label="Pages" className="mt-8 flex flex-wrap items-center justify-between gap-3">
-      <p className="text-sm text-gray-500">Showing {skip + 1}–{Math.min(skip + size, total)} of {total}</p>
+    // Sticky pages stay at the bottom of the screen, above the save bar when there is one
+    <nav aria-label="Pages" className={`flex flex-wrap items-center justify-between gap-3 ${sticky ? "sticky bottom-[var(--save-bar,0px)] z-10 mt-4 rounded-lg border border-gray-200 bg-white px-3 py-2" : "mt-8"}`}>
+      <p className={`text-sm text-gray-500 ${sticky ? "hidden sm:block" : ""}`}>Showing {skip + 1}–{Math.min(skip + size, total)} of {total}</p>
       <div className="flex items-center gap-1">
         {step(page - 1, "Previous", page > 1)}
         {/* Phones get the position in words, to keep the row short */}

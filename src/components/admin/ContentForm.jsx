@@ -171,7 +171,7 @@ function ListField({ field, value = [], onChange: change, locked, builtins, onBu
           </Row>
         );
       })}
-      {paging && <Pagination {...paging} />}
+      {paging && <Pagination {...paging} sticky />}
     </fieldset>
   );
 }

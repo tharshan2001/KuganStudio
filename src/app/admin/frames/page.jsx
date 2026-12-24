@@ -98,7 +98,7 @@ export default async function AdminFramesPage({ searchParams }) {
           </p>
         )}
       </div>
-      <Pagination {...paging} path="/admin/frames" query={{ q: query, stock }} />
+      <Pagination {...paging} sticky path="/admin/frames" query={{ q: query, stock }} />
     </>
   );
 }
