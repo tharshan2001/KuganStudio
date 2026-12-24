@@ -25,7 +25,7 @@ export default function AboutUsPhotoStudio({ content }) {
         <div className="w-full lg:w-1/2">
           <h2 className="title-section">{heading}</h2>
           {eyebrow && <p className="eyebrow mt-3">{eyebrow}</p>}
-          <p className="text-lead mt-4">{intro}</p>
+          <p className="text-lead mt-4 whitespace-pre-line">{intro}</p>
 
           <div className="mt-8 flex flex-col gap-6">
             {features.map(({ title, description }, i) => {

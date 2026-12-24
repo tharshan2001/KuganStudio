@@ -113,12 +113,12 @@ export const defaults = {
     frameDelivery: "Collect from the studio, or ask us about local delivery.",
   },
   about: {
-    title: "About Our Studio",
+    title: "About Us",
     lead: "",
     photo: photo("caro3", "A mother lifting her laughing child in a garden"),
-    heading: "Your family's days, kept well",
-    eyebrow: "Shoot · Print · Frame",
-    intro: "From a first birthday to a wedding, we photograph the people you will want to look back on. We also take passport photos, print from your phone and frame the picture you choose.",
+    heading: "Preserving Memories Since 1950",
+    eyebrow: "",
+    intro: "Founded in 1950 by Mr. Vadivelu, our photography studio has been a trusted name in Chavakachcheri for over 75 years. Built on a passion for photography and a commitment to excellence, we have proudly grown into one of the region’s most established and respected photography studios.\n\nToday, under the leadership of his son, Mr. Sripirahas, we continue this proud legacy by combining generations of photographic experience with modern technology, creativity, and artistic vision.\n\nWe offer a wide range of photography services, including weddings, special events, family portraits, and professional photography, capturing every precious moment with care and creativity. Beyond photography, we also specialize in beautifully crafted, high-quality custom frames, designed to transform your favourite memories into timeless keepsakes.\n\nWith over seven decades of experience, we remain dedicated to delivering exceptional quality, personalized service, and photographs you will treasure for a lifetime.\n\n75+ Years of Experience. Generations of Memories. One Trusted Name.",
     features: [
       { title: "We know the rituals", description: "Weddings and puberty ceremonies move quickly. We know what comes next and where to stand." },
       { title: "Natural colour", description: "Skin, silk and gold are edited to look as they did on the day." },
@@ -209,7 +209,7 @@ export const defaults = {
   brand: {
     logo: photo("logo", ""),
     intro: true,
-    introLine: "EST. 1949",
+    introLine: "EST. 1950",
     icon: photo("icon", ""),
     shareImage: photo("share", "A family sharing a ceremony in front of banana leaves"),
   },

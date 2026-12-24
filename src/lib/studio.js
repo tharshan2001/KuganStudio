@@ -3,7 +3,7 @@
 export const studio = {
   name: "Kugan Studio",
   town: "Chavakachcheri",
-  since: "", // year the studio opened, e.g. "2015"
+  since: "1950", // year the studio opened
   phone: "", // as customers dial it
   whatsapp: "", // digits only, with country code and no "+"
   email: "",
