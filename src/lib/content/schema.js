@@ -32,13 +32,13 @@ const legalPage = (key, group) => [
   heading(`${key}Title`, "Page heading", { group }),
   text(`${key}Lead`, "Line under the heading"),
   {
-    key, label: "Sections", type: "list", itemName: "section", max: 30, collapse: true, titleKey: "heading",
+    key, label: "Sections", type: "list", itemName: "section", max: 30, pageSize: 10, collapse: true, titleKey: "heading",
     fields: [heading("heading", "Heading"), long("text", "Text")],
   },
 ];
 
 const priceList = (key, label, group) => ({
-  key, label, group, type: "list", itemName: "price", min: 1, max: 30,
+  key, label, group, type: "list", itemName: "price", min: 1, max: 30, pageSize: 10,
   fields: [
     { key: "item", label: "Item or size", type: "text", required: true },
     { key: "price", label: "Price in rupees", type: "number", required: true, hint: "digits only, like 1650" },
@@ -122,7 +122,7 @@ export const sections = {
       { key: "title", label: "Page heading", type: "text", required: true },
       { key: "lead", label: "Line under the heading", type: "text" },
       {
-        key: "items", label: "Photos", type: "list", itemName: "photo", max: 100, collapse: true, titleKey: "category",
+        key: "items", label: "Photos", type: "list", itemName: "photo", max: 100, pageSize: 12, collapse: true, titleKey: "category",
         fields: [
           { key: "image", label: "Photo", type: "image" },
           { key: "category", label: "Category", type: "text", required: true, hint: "photos with the same word are grouped" },
@@ -208,7 +208,7 @@ export const sections = {
       heading("teamTitle", "Heading", { group: "Team" }),
       text("teamLead", "Line under the heading", { hint: auto }),
       {
-        key: "team", label: "People", type: "list", itemName: "person", max: 20, collapse: true, titleKey: "role",
+        key: "team", label: "People", type: "list", itemName: "person", max: 20, pageSize: 10, collapse: true, titleKey: "role",
         fields: [heading("role", "Name or role"), long("text", "What they do")],
       },
     ],
@@ -220,7 +220,7 @@ export const sections = {
     fields: [
       heading("title", "Heading"),
       {
-        key: "items", label: "Reviews", type: "list", itemName: "review", max: 30, collapse: true, titleKey: "name",
+        key: "items", label: "Reviews", type: "list", itemName: "review", max: 30, pageSize: 10, collapse: true, titleKey: "name",
         fields: [
           heading("name", "Customer"),
           text("event", "Occasion"),
@@ -238,7 +238,7 @@ export const sections = {
       heading("title", "Page heading"),
       text("lead", "Line under the heading"),
       {
-        key: "groups", label: "Groups", type: "list", itemName: "group", max: 12, collapse: true, titleKey: "group",
+        key: "groups", label: "Groups", type: "list", itemName: "group", max: 12, pageSize: 5, collapse: true, titleKey: "group",
         fields: [
           heading("group", "Group name"),
           {

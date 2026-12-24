@@ -6,11 +6,11 @@ export const generateMetadata = () => pageMetadata("store");
 // Frames come from the database, so render on each request
 export const dynamic = "force-dynamic";
 
-export default function StorePage() {
+export default async function StorePage({ searchParams }) {
   return (
     <>
       <ProductHero />
-      <FrameGrid />
+      <FrameGrid searchParams={await searchParams} />
     </>
   );
 }

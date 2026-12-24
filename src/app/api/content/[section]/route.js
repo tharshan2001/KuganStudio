@@ -9,6 +9,10 @@ import { defaults } from "@/lib/content/defaults";
 import { imageBucket } from "@/lib/images";
 import { uploadIds } from "@/lib/media";
 import { cleanFields } from "@/lib/content/validate";
+import { mergePages, pagedFields } from "@/lib/content/pages";
+
+// Changes whenever the content is saved or restored
+const stamp = (doc) => doc?.updatedAt?.toISOString() ?? "";
 
 // Keeps the last 10 versions, then puts the new one live
 async function publish(key, data) {
@@ -18,6 +22,7 @@ async function publish(key, data) {
   doc.data = data;
   await doc.save();
   revalidatePath("/", "layout");
+  return stamp(doc);
 }
 
 // The reply to send when the request is not from an admin or names no section
@@ -36,15 +41,23 @@ export async function PUT(req, { params }) {
     const refused = await refuse(key);
     if (refused) return refused;
 
+    let body = await req.json();
+    if (pagedFields(key).length) {
+      // Only some entries were sent, so they must still line up with what is stored
+      await connectDB();
+      const doc = await ContentModel.findOne({ key }).lean();
+      body = body?.paging?.version === stamp(doc) && mergePages(key, { ...defaults[key], ...doc?.data }, body, body.paging.windows);
+      if (!body) return NextResponse.json({ message: "This was changed somewhere else. Reload the page, then make your change again." }, { status: 409 });
+    }
+
     let data;
     try {
-      data = cleanFields(sections[key].fields, await req.json());
+      data = cleanFields(sections[key].fields, body);
     } catch (err) {
       return NextResponse.json({ message: err.message }, { status: 400 });
     }
 
-    await publish(key, data);
-    return NextResponse.json({ ok: true });
+    return NextResponse.json({ ok: true, version: await publish(key, data) });
   } catch (err) {
     console.error("PUT /api/content error:", err);
     return NextResponse.json({ message: "Could not save" }, { status: 500 });

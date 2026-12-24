@@ -5,6 +5,10 @@ import FrameModel from "@/lib/model/FrameModel";
 import Photo from "@/components/Photo";
 import PageHeader from "@/components/admin/PageHeader";
 import DeleteFrameButton from "@/components/admin/DeleteFrameButton";
+import Pagination from "@/components/ui/Pagination";
+import { paginate } from "@/lib/paginate";
+
+const PAGE_SIZE = 10;
 
 export default async function AdminFramesPage({ searchParams }) {
   await requireAdminPage();
@@ -12,23 +16,23 @@ export default async function AdminFramesPage({ searchParams }) {
   const query = String(params.q ?? "").trim();
   const stock = params.stock === "in" || params.stock === "out" ? params.stock : "";
 
+  // The search is plain text, so regular expression characters are escaped
+  const needle = { $regex: query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), $options: "i" };
+  const where = {
+    ...(query && { $or: ["name", "fCode", "category", "brand"].map((key) => ({ [key]: needle })) }),
+    ...(stock && { "availability.inStock": stock === "in" ? true : { $ne: true } }),
+  };
+
   await connectDB();
-  const all = await FrameModel.find().sort({ "metadata.createdAt": -1 }).lean();
-  const needle = query.toLowerCase();
-  const frames = all.filter(
-    (frame) =>
-      (!needle ||
-        [frame.name, frame.fCode, frame.category, frame.brand].some((value) =>
-          value?.toLowerCase().includes(needle)
-        )) &&
-      (!stock || Boolean(frame.availability?.inStock) === (stock === "in"))
-  );
+  const [total, all] = await Promise.all([FrameModel.countDocuments(where), FrameModel.countDocuments()]);
+  const paging = paginate(params.page, total, PAGE_SIZE);
+  const frames = await FrameModel.find(where).sort({ "metadata.createdAt": -1, _id: -1 }).skip(paging.skip).limit(PAGE_SIZE).lean();
 
   const input = "field w-auto";
 
   return (
     <>
-      <PageHeader title="Frames" description={`Showing ${frames.length} of ${all.length}`}>
+      <PageHeader title="Frames" description={query || stock ? `${total} of ${all} match` : `${all} in total`}>
         <Link href="/admin/frames/new" className="btn-primary">
           Add frame
         </Link>
@@ -90,10 +94,11 @@ export default async function AdminFramesPage({ searchParams }) {
         </table>
         {frames.length === 0 && (
           <p className="p-8 text-center text-sm text-gray-500">
-            {all.length ? "No frames match these filters." : "No frames yet."}
+            {all ? "No frames match these filters." : "No frames yet."}
           </p>
         )}
       </div>
+      <Pagination {...paging} path="/admin/frames" query={{ q: query, stock }} />
     </>
   );
 }

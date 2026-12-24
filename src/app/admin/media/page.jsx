@@ -1,12 +1,20 @@
+import mongoose from "mongoose";
 import { requireAdminPage } from "@/lib/auth";
 import PageHeader from "@/components/admin/PageHeader";
 import DeleteFileButton from "@/components/admin/DeleteFileButton";
 import { imageBucket } from "@/lib/images";
 import { mediaUse } from "@/lib/media";
+import Pagination from "@/components/ui/Pagination";
+import { paginate } from "@/lib/paginate";
 
-export default async function MediaPage() {
+const PAGE_SIZE = 24;
+
+export default async function MediaPage({ searchParams }) {
   await requireAdminPage();
-  const files = await (await imageBucket()).find().sort({ uploadDate: -1 }).toArray();
+  const { page } = await searchParams;
+  const bucket = await imageBucket();
+  const paging = paginate(page, await mongoose.connection.db.collection("images.files").countDocuments(), PAGE_SIZE);
+  const files = await bucket.find().sort({ uploadDate: -1, _id: -1 }).skip(paging.skip).limit(PAGE_SIZE).toArray();
   const { now, earlier } = await mediaUse();
 
   return (
@@ -36,6 +44,7 @@ export default async function MediaPage() {
           );
         })}
       </ul>
+      <Pagination {...paging} path="/admin/media" />
     </>
   );
 }
