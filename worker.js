@@ -81,6 +81,12 @@ const worker = {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
 
+    // One address for the site: https, without www
+    const own = url.hostname === "kuganstudio.com" || url.hostname === "www.kuganstudio.com";
+    if (own && (url.protocol === "http:" || url.hostname.startsWith("www."))) {
+      return Response.redirect(`https://kuganstudio.com${url.pathname}${url.search}`, 301);
+    }
+
     if (request.method !== "GET") {
       const response = await render(request, env);
       const changes = response.ok && url.pathname.startsWith("/api/") && !url.pathname.startsWith("/api/auth/");
