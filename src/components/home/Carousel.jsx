@@ -27,6 +27,8 @@ const Carousel = ({ slides, autoPlay = true, autoPlayInterval = 3000 }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [previousIndex, setPreviousIndex] = useState(-1);
   const [isTransitioning, setIsTransitioning] = useState(false);
+  // Upright photos, found as they load. On a wide screen they are shown whole, beside the words.
+  const [tall, setTall] = useState({});
 
   // Visitors who turn off motion see the first photo only
   const reducedMotion = useSyncExternalStore(
@@ -91,15 +93,26 @@ const Carousel = ({ slides, autoPlay = true, autoPlayInterval = 3000 }) => {
             {/* Image */}
             {/* Only load the slides on screen or next in line */}
             {(isActive || wasActive || index === (currentIndex + 1) % totalSlides) && (
-              <Image
-                src={slide.src}
-                alt={slide.alt}
-                fill
-                priority={index === 0}
-                sizes="(max-aspect-ratio: 3/2) 150vh, 100vw"
-                className="object-cover"
-                style={{ objectPosition: `${slide.x}% ${slide.y}%` }}
-              />
+              <>
+                {/* A soft copy of an upright photo fills the sides of a wide screen */}
+                {tall[slide.src] && (
+                  <Image src={slide.src} alt="" fill sizes="10vw" className="hidden scale-110 object-cover blur-2xl landscape:block" />
+                )}
+                <div className={`absolute inset-0 ${tall[slide.src] ? "landscape:left-1/2" : ""}`}>
+                  <Image
+                    src={slide.src}
+                    alt={slide.alt}
+                    fill
+                    priority={index === 0}
+                    sizes="(max-aspect-ratio: 3/2) 150vh, 100vw"
+                    className={`object-cover object-[var(--focus)] ${tall[slide.src] ? "landscape:object-contain landscape:object-center" : ""}`}
+                    style={{ "--focus": `${slide.x}% ${slide.y}%` }}
+                    onLoad={({ target }) => {
+                      if (target.naturalHeight > target.naturalWidth) setTall((known) => ({ ...known, [slide.src]: true }));
+                    }}
+                  />
+                </div>
+              </>
             )}
 
             {/* Gradient */}
@@ -107,7 +120,7 @@ const Carousel = ({ slides, autoPlay = true, autoPlayInterval = 3000 }) => {
 
             {/* Text Container */}
             {isActive && (
-              <div className="absolute inset-0 z-40 flex flex-col items-center justify-center px-4 sm:px-6 md:px-10 pt-52 sm:pt-56 md:pt-56 text-center">
+              <div className={`absolute inset-0 z-40 flex flex-col items-center justify-center px-4 sm:px-6 md:px-10 pt-52 sm:pt-56 md:pt-56 text-center ${tall[slide.src] ? "landscape:right-1/2 landscape:pt-20" : ""}`}>
                 {/* Main Text */}
                 <WritingText
                   text={slide.text}
