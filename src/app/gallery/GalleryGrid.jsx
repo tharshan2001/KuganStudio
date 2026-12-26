@@ -1,6 +1,6 @@
-import { getImageProps } from "next/image";
 import Link from "next/link";
 import GalleryMasonry from "@/components/gallery/GalleryMasonry";
+import { galleryTiles } from "@/lib/gallery/tiles";
 import { listUrl } from "@/lib/paginate";
 
 // Photos shown at first, and added each time the visitor nears the end
@@ -12,12 +12,7 @@ export default function GalleryGrid({ items, searchParams = {} }) {
   const category = categories.includes(asked) ? asked : "";
   const matching = items.filter((photo) => !category || photo.category === category);
 
-  // The masonry draws plain images, so give it the resized copy of each photo
-  const tiles = matching.map(({ image }, i) => ({
-    id: i,
-    img: getImageProps({ src: image.src, alt: "", width: 600, height: 400 }).props.src,
-    alt: image.alt,
-  }));
+  const tiles = galleryTiles(matching);
 
   return (
     <section id="photos" className="container-page section-compact scroll-mt-24">

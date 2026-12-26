@@ -7,6 +7,8 @@ const perRequest = new WeakMap();
 let shared = null;
 
 function requestContext() {
+  // next dev hands every request the same stand-in context, so share one connection there
+  if (process.env.NODE_ENV === "development") return null;
   try {
     return getCloudflareContext().ctx;
   } catch {

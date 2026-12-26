@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Carousel from "../components/home/Carousel";
-import Card1 from "../components/home/Card1";
+import Moments from "../components/home/Moments";
 import Card2 from "../components/home/Card2";
 import ReachOut from "../components/home/ReachOut";
 import InStudio from "../components/site/InStudio";
@@ -21,7 +21,7 @@ const Page = async () => {
   return (
     <>
       <Carousel slides={slides} autoPlay autoPlayInterval={6000} />
-      <Card1 content={home} />
+      <Moments title={home.momentsTitle} labels={home.momentsLabels} />
       <Card2 content={home} />
       <section className="container-page section">
         <div className="mb-10 flex flex-wrap items-center justify-between gap-x-4">

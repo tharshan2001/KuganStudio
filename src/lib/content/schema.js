@@ -70,7 +70,7 @@ export const sections = {
   },
   home: {
     title: "Home page",
-    description: "The slideshow, both collages, the videos and the section headings.",
+    description: "The slideshow, the collage, the videos and the section headings. The photos under the first heading come from Gallery.",
     view: "/",
     fields: [
       {
@@ -81,12 +81,8 @@ export const sections = {
           { key: "subText", label: "Smaller line", type: "text" },
         ],
       },
-      { key: "momentsTitle", label: "Heading", type: "text", required: true, group: "First collage" },
+      { key: "momentsTitle", label: "Heading", type: "text", required: true, group: "Gallery on the home page" },
       { key: "momentsLabels", label: "Line under the heading", type: "text" },
-      { key: "moment1", label: "Top left (wide)", type: "image" },
-      { key: "moment2", label: "Top right (narrow)", type: "image" },
-      { key: "moment3", label: "Bottom left", type: "image" },
-      { key: "moment4", label: "Bottom right", type: "image" },
       { key: "filmsTitle", label: "Heading", type: "text", required: true, group: "Films and stills" },
       { key: "film1", label: "Top left photo (large)", type: "image" },
       { key: "film2", label: "Top right video", type: "video" },
