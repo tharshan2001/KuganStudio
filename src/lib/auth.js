@@ -6,13 +6,14 @@ import { redirect } from "next/navigation";
 const JWT_SECRET = process.env.JWT_SECRET;
 
 export async function verifyToken() {
+  // Read first and outside the try block, so Next.js always sees that the page
+  // depends on cookies, also in a build that has no secrets
+  const token = (await cookies()).get("token")?.value;
+
   if (!JWT_SECRET) {
     console.error("JWT_SECRET is not set");
     return null;
   }
-
-  // Outside the try block, so Next.js can see that the page depends on cookies
-  const token = (await cookies()).get("token")?.value;
   if (!token) return null;
 
   try {

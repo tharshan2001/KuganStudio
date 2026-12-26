@@ -1,8 +1,23 @@
-// The Cloudflare entry point. Building a page costs more processing than the free
-// plan allows, so each public page is built once, saved in Workers KV and served
-// from there. Saving anything in the admin marks every saved page as out of date:
-// the old copy is shown once more while a new one is built behind it.
+// The Cloudflare entry point. Building a page costs far more processing than a free
+// Worker is allowed, so the Next.js app runs inside a Durable Object, which gets much
+// more. Each public page is then saved in Workers KV and served from there. Saving
+// anything in the admin marks every saved page as out of date: the old copy is shown
+// once more while a new one is built behind it.
+import { DurableObject } from "cloudflare:workers";
 import handler from "./.open-next/worker.js";
+
+export class Renderer extends DurableObject {
+  fetch(request) {
+    // a context of its own for each request, so each one gets its own database connection
+    const context = { waitUntil: (promise) => this.ctx.waitUntil(promise), passThroughOnException() {} };
+    return handler.fetch(request, this.env, context);
+  }
+}
+
+// Created in eastern North America, next to the database
+function render(request, env) {
+  return env.RENDERER.get(env.RENDERER.idFromName("site"), { locationHint: "enam" }).fetch(request);
+}
 
 const CHANGED = "changed-at";
 const KEPT = ["content-type", "cache-control", "vary", "x-content-type-options", "accept-ranges"];
@@ -36,7 +51,7 @@ async function build(request, env, ctx, key, changed) {
   const headers = new Headers(request.headers);
   headers.delete("range"); // save the whole file, then cut the part asked for
   headers.delete("cookie"); // a saved copy is shown to everyone
-  const response = await handler.fetch(new Request(request, { headers }), env, ctx);
+  const response = await render(new Request(request, { headers }), env);
   if (response.status !== 200 || response.headers.has("set-cookie")) return response;
 
   const body = await response.arrayBuffer();
@@ -67,7 +82,7 @@ const worker = {
     const url = new URL(request.url);
 
     if (request.method !== "GET") {
-      const response = await handler.fetch(request, env, ctx);
+      const response = await render(request, env);
       const changes = response.ok && url.pathname.startsWith("/api/") && !url.pathname.startsWith("/api/auth/");
       if (changes) await env.PAGES.put(CHANGED, String(Date.now()));
       // a deleted file must not live on as a saved copy
@@ -76,7 +91,7 @@ const worker = {
     }
 
     const wanted = await plan(request, env, url);
-    if (!wanted) return handler.fetch(request, env, ctx);
+    if (!wanted) return render(request, env);
 
     const [copy, changed] = await Promise.all([
       env.PAGES.getWithMetadata(wanted.key, "arrayBuffer"),
