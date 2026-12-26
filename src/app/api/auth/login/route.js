@@ -9,7 +9,8 @@ const JWT_SECRET = process.env.JWT_SECRET
 export async function POST(req) {
   try {
     const { email, password } = await req.json()
-    if (!email || !password)
+    // Strings only, so a query object such as {"$ne": null} never reaches MongoDB
+    if (typeof email !== "string" || typeof password !== "string" || !email || !password)
       return new Response(
         JSON.stringify({ message: "Email and password required" }),
         { status: 400 }
@@ -30,11 +31,17 @@ export async function POST(req) {
         { status: 401 }
       )
 
+    if (user.role !== "admin")
+      return new Response(
+        JSON.stringify({ message: "This account does not have admin access" }),
+        { status: 403 }
+      )
+
     // Create JWT token
     const token = jwt.sign({ 
       id: user._id, 
       email: user.email,
-      role: user.role || "user"
+      role: user.role
     }, JWT_SECRET, { expiresIn: "7d" })
 
     // ✅ CORRECT WAY: Create response and set cookie header

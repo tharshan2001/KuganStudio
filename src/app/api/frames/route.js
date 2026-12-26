@@ -3,7 +3,23 @@ import { connectDB } from "@/lib/mongodb";
 import FrameModel from "../../../lib/model/FrameModel";
 import { NextResponse } from "next/server";
 import slugify from "slug";
-import { verifyToken } from "@/lib/auth";
+import { verifyToken, isAdmin } from "@/lib/auth";
+
+// Fields a client may change. slug, fCode and metadata are set by the server.
+const UPDATABLE_FIELDS = [
+  "name",
+  "category",
+  "brand",
+  "description",
+  "sizes",
+  "displayTypes",
+  "matTypes",
+  "images",
+  "tryImage",
+  "pricing",
+  "specifications",
+  "availability",
+];
 
 // ---------------- CRUD Handlers ----------------
 
@@ -52,6 +68,8 @@ export async function POST(req) {
     const user = await verifyToken();
     if (!user)
       return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+    if (!isAdmin(user))
+      return NextResponse.json({ message: "Forbidden" }, { status: 403 });
 
     await connectDB();
     const body = await req.json();
@@ -88,6 +106,7 @@ export async function POST(req) {
         ? body.matTypes
         : JSON.parse(body.matTypes || "[]"),
       images: Array.isArray(body.images) ? body.images : [],
+      tryImage: body.tryImage || "",
       pricing: {
         currentPrice:
           typeof body.currentPrice === "number"
@@ -126,16 +145,36 @@ export async function PUT(req) {
     const user = await verifyToken();
     if (!user)
       return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+    if (!isAdmin(user))
+      return NextResponse.json({ message: "Forbidden" }, { status: 403 });
 
     await connectDB();
-    const { id, updates } = await req.json();
+    const { id, updates: requested } = await req.json();
     if (!id)
       return NextResponse.json(
         { message: "Frame ID is required" },
         { status: 400 }
       );
 
-    if (updates.name) {
+    const updates = Object.fromEntries(
+      UPDATABLE_FIELDS.filter((key) => requested?.[key] !== undefined).map(
+        (key) => [key, requested[key]]
+      )
+    );
+    if (!Object.keys(updates).length)
+      return NextResponse.json(
+        { message: "No updatable fields provided" },
+        { status: 400 }
+      );
+
+    if (updates.name !== undefined) {
+      updates.name = String(updates.name).trim();
+      if (!updates.name)
+        return NextResponse.json(
+          { message: "Name is required" },
+          { status: 400 }
+        );
+
       let baseSlug = slugify(updates.name, { lower: true });
       let uniqueSlug = baseSlug;
       let counter = 1;
@@ -146,10 +185,11 @@ export async function PUT(req) {
       updates.slug = uniqueSlug;
     }
 
-    if (updates.fCode) delete updates.fCode;
+    updates["metadata.updatedAt"] = new Date();
 
     const frame = await FrameModel.findByIdAndUpdate(id, updates, {
       new: true,
+      runValidators: true,
     });
     if (!frame)
       return NextResponse.json({ message: "Frame not found" }, { status: 404 });
@@ -170,6 +210,8 @@ export async function DELETE(req) {
     const user = await verifyToken();
     if (!user)
       return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+    if (!isAdmin(user))
+      return NextResponse.json({ message: "Forbidden" }, { status: 403 });
 
     await connectDB();
     const { id } = await req.json();

@@ -1,8 +1,10 @@
 "use client";
 
-import React, { useEffect, useRef, useState, useCallback } from "react";
+import React, { useEffect, useRef, useState, useCallback, useSyncExternalStore } from "react";
 import { WritingText } from "../../components/home/WritingText";
 import { motion } from "framer-motion";
+import Image from "next/image";
+import { ChevronDownIcon } from "@heroicons/react/24/outline";
 
 // Helper to convert a string to camelCase
 const toPascalCase = (str) => {
@@ -11,51 +13,47 @@ const toPascalCase = (str) => {
     .map(
       (word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
     )
-    .join("");
+    .join(" ");
+};
+
+const reducedMotionQuery = "(prefers-reduced-motion: reduce)";
+const subscribeToMotion = (onChange) => {
+  const media = window.matchMedia(reducedMotionQuery);
+  media.addEventListener("change", onChange);
+  return () => media.removeEventListener("change", onChange);
 };
 
 const Carousel = ({ slides, autoPlay = true, autoPlayInterval = 3000 }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [previousIndex, setPreviousIndex] = useState(-1);
   const [isTransitioning, setIsTransitioning] = useState(false);
-  const [direction, setDirection] = useState("next");
+  // Upright photos, found as they load. On a wide screen they are shown whole, beside the words.
+  const [tall, setTall] = useState({});
+
+  // Visitors who turn off motion see the first photo only
+  const reducedMotion = useSyncExternalStore(
+    subscribeToMotion,
+    () => window.matchMedia(reducedMotionQuery).matches,
+    () => false
+  );
+  const playing = autoPlay && !reducedMotion;
 
   const timeoutRef = useRef(null);
   const totalSlides = slides.length;
 
   const nextSlide = useCallback(() => {
     if (isTransitioning) return;
-    setDirection("next");
     setIsTransitioning(true);
     setPreviousIndex(currentIndex);
     setCurrentIndex((prev) => (prev + 1) % totalSlides);
   }, [currentIndex, totalSlides, isTransitioning]);
 
-  const prevSlide = useCallback(() => {
-    if (isTransitioning) return;
-    setDirection("prev");
-    setIsTransitioning(true);
-    setPreviousIndex(currentIndex);
-    setCurrentIndex((prev) => (prev - 1 + totalSlides) % totalSlides);
-  }, [currentIndex, totalSlides, isTransitioning]);
-
-  const goToSlide = useCallback(
-    (index) => {
-      if (isTransitioning || index === currentIndex) return;
-      setDirection(index > currentIndex ? "next" : "prev");
-      setIsTransitioning(true);
-      setPreviousIndex(currentIndex);
-      setCurrentIndex(index);
-    },
-    [currentIndex, isTransitioning]
-  );
-
   // Auto play
   useEffect(() => {
-    if (!autoPlay || isTransitioning) return;
+    if (!playing || isTransitioning) return;
     timeoutRef.current = setTimeout(nextSlide, autoPlayInterval);
     return () => clearTimeout(timeoutRef.current);
-  }, [currentIndex, autoPlay, autoPlayInterval, nextSlide, isTransitioning]);
+  }, [currentIndex, playing, autoPlayInterval, nextSlide, isTransitioning]);
 
   // End transition
   useEffect(() => {
@@ -66,6 +64,7 @@ const Carousel = ({ slides, autoPlay = true, autoPlayInterval = 3000 }) => {
 
   return (
     <div className="relative w-full h-screen overflow-hidden bg-black">
+      <h1 className="sr-only">Kugan Studio: photography and photo frames in Chavakachcheri</h1>
       {slides.map((slide, index) => {
         const isActive = index === currentIndex;
         const wasActive = index === previousIndex;
@@ -81,44 +80,51 @@ const Carousel = ({ slides, autoPlay = true, autoPlayInterval = 3000 }) => {
         } else if (wasActive) {
           opacity = 0;
           zIndex = 20;
-          scale = direction === "next" ? 0.95 : 1.05;
+          scale = 0.95;
         }
 
         return (
           <div
             key={index}
+            aria-hidden={!isActive}
             className="absolute inset-0 w-full h-full transition-all duration-700"
             style={{ opacity, zIndex, transform: `scale(${scale})` }}
           >
             {/* Image */}
-            <img
-              src={slide.src}
-              alt={`Slide ${index + 1}`}
-              className="w-full h-full object-cover"
-            />
+            {/* Only load the slides on screen or next in line */}
+            {(isActive || wasActive || index === (currentIndex + 1) % totalSlides) && (
+              <>
+                {/* A soft copy of an upright photo fills the sides of a wide screen */}
+                {tall[slide.src] && (
+                  <Image src={slide.src} alt="" fill sizes="10vw" className="hidden scale-110 object-cover blur-2xl landscape:block" />
+                )}
+                <div className={`absolute inset-0 ${tall[slide.src] ? "landscape:left-1/2" : ""}`}>
+                  <Image
+                    src={slide.src}
+                    alt={slide.alt}
+                    fill
+                    priority={index === 0}
+                    sizes="(max-aspect-ratio: 3/2) 150vh, 100vw"
+                    className={`object-cover object-[var(--focus)] ${tall[slide.src] ? "landscape:object-contain landscape:object-center" : ""}`}
+                    style={{ "--focus": `${slide.x}% ${slide.y}%` }}
+                    onLoad={({ target }) => {
+                      if (target.naturalHeight > target.naturalWidth) setTall((known) => ({ ...known, [slide.src]: true }));
+                    }}
+                  />
+                </div>
+              </>
+            )}
 
             {/* Gradient */}
             <div className="absolute inset-0 bg-gradient-to-b from-transparent via-black/30 to-black/60" />
 
             {/* Text Container */}
             {isActive && (
-              <div
-                className="
-                  absolute inset-0 z-40
-                  flex flex-col items-center justify-center
-                  px-4 sm:px-6 md:px-10   // RESPONSIVE
-                  pt-24 sm:pt-28 md:pt-20 // RESPONSIVE
-                  text-center
-                "
-              >
+              <div className={`absolute inset-0 z-40 flex flex-col items-center justify-center px-4 sm:px-6 md:px-10 pt-52 sm:pt-56 md:pt-56 text-center ${tall[slide.src] ? "landscape:right-1/2 landscape:pt-20" : ""}`}>
                 {/* Main Text */}
                 <WritingText
                   text={slide.text}
-                  className="
-                    text-white
-                    text-2xl sm:text-3xl md:text-5xl lg:text-6xl  // RESPONSIVE
-                    tracking-[6px] sm:tracking-[8px] md:tracking-[10px]
-                  "
+                  className="text-white text-2xl sm:text-3xl md:text-5xl lg:text-6xl tracking-[6px] sm:tracking-[8px] md:tracking-[10px]"
                   spacing={14}
                   transition={{
                     duration: 1.8,
@@ -131,13 +137,7 @@ const Carousel = ({ slides, autoPlay = true, autoPlayInterval = 3000 }) => {
                 {/* Subtext */}
                 {slide.subText && (
                   <motion.span
-                    className="
-                      text-white/70
-                      text-sm sm:text-base md:text-lg   // RESPONSIVE
-                      mt-4 sm:mt-6 md:mt-9               // RESPONSIVE
-                      max-w-xs sm:max-w-md md:max-w-xl   // RESPONSIVE
-                      normal-case
-                    "
+                    className="text-white/70 text-sm sm:text-base md:text-lg mt-4 sm:mt-6 md:mt-9 max-w-xs sm:max-w-md md:max-w-xl normal-case"
                     initial={{ opacity: 0, scale: 0.5 }}
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{
@@ -156,36 +156,17 @@ const Carousel = ({ slides, autoPlay = true, autoPlayInterval = 3000 }) => {
         );
       })}
 
-      {/* Navigation */}
-      <div className="absolute inset-0 flex items-center justify-between px-3 sm:px-6 z-50">
-        <button
-          onClick={prevSlide}
-          className="text-white text-2xl sm:text-3xl md:text-4xl"
-        >
-          ‹
-        </button>
-        <button
-          onClick={nextSlide}
-          className="text-white text-2xl sm:text-3xl md:text-4xl"
-        >
-          ›
-        </button>
-      </div>
+      {/* Scroll cue: says there is more below, and takes you there */}
+      <button
+        type="button"
+        aria-label="Scroll down"
+        onClick={() => window.scrollBy({ top: window.innerHeight, behavior: reducedMotion ? "auto" : "smooth" })}
+        className="absolute bottom-5 left-1/2 z-50 flex min-h-11 min-w-11 -translate-x-1/2 flex-col items-center justify-center text-white/80 hover:text-white"
+      >
+        <span className="text-xs uppercase tracking-[3px]">Scroll</span>
+        <ChevronDownIcon className="h-5 w-5 motion-safe:animate-bounce" />
+      </button>
 
-      {/* Dots */}
-      <div className="absolute bottom-4 sm:bottom-6 left-0 right-0 flex justify-center gap-2 z-50">
-        {slides.map((_, index) => (
-          <button
-            key={index}
-            onClick={() => goToSlide(index)}
-            className={`h-2 rounded-full transition-all ${
-              index === currentIndex
-                ? "bg-white w-6 sm:w-8"
-                : "bg-white/40 w-2"
-            }`}
-          />
-        ))}
-      </div>
     </div>
   );
 };

@@ -1,62 +1,35 @@
-"use client";
-
-import React from "react";
+import Link from "next/link";
 import Carousel from "../components/home/Carousel";
-import Card1 from "../components/home/Card1";
-import Card2 from "../components/home/Card2";
+import Moments from "../components/home/Moments";
+import StoreBand from "../components/home/StoreBand";
 import ReachOut from "../components/home/ReachOut";
+import InStudio from "../components/site/InStudio";
+import Reviews from "../components/site/Reviews";
+import BookingBand from "../components/site/BookingBand";
+import { getContent } from "../lib/content/store";
 
-import FrameCard from "../components/home/FrameCard";
+type Slide = { image: Record<string, unknown>; text: string; subText: string };
 
-import img1 from "../assets/caro1.jpeg";
-import img2 from "../assets/caro2.jpeg";
-import img3 from "../assets/caro4.jpeg";
-import img4 from "../assets/caro3.jpeg";
-import img5 from "../assets/caro5.png";
-import fra from "../assets/fra.png";
-
-const Page = () => {
-  const slides = [
-    {
-      src: img1.src,
-      text: "Trust by Many,\nLoved by All",
-      subText: "Moments that last forever",
-    },
-    {
-      src: img2.src,
-      text: "Grand Celebration\nIntimate Vows",
-      subText: "Every memory beautifully captured",
-    },
-    {
-      src: img3.src,
-      text: "Joy in Every\nCaptured Frame",
-      subText: "Celebrate life through our lens",
-    },
-    {
-      src: img4.src,
-      text: "Cherish the\nUnforgettable Moments",
-      subText: "Photography that tells your story",
-    },
-    {
-      src: img5.src,
-      text: "Cherish the\nUnforgettable Moments",
-      subText: "Photography that tells your story",
-    },
-  ];
+// Everything editable here is in Admin > Home page
+const Page = async () => {
+  const home = await getContent("home");
+  const slides = home.slides.map(({ image, text, subText }: Slide) => ({ ...image, text, subText }));
 
   return (
     <>
       <Carousel slides={slides} autoPlay autoPlayInterval={6000} />
-      <Card1 />
-      <Card2 />
-      <FrameCard
-        heading="Frames"
-        subHeading="Showcase your memories beautifully"
-        title="Custom Photo Frames & Wall Frames"
-        description="Choose from classic, coloured, designer, and premium wall frames — personalised, professionally printed, and delivered to your doorstep."
-        image={fra}
-      />
-      <ReachOut />
+      <section className="container-page section">
+        <div className="mb-10 flex flex-wrap items-center justify-between gap-x-4">
+          <h2 className="title-section">{home.servicesTitle}</h2>
+          <Link href="/services" className="link inline-flex min-h-11 items-center">View all services →</Link>
+        </div>
+        <InStudio />
+      </section>
+      <Moments title={home.momentsTitle} labels={home.momentsLabels} />
+      <StoreBand title={home.storeTitle} text={home.storeText} button={home.storeButton} image={home.storeImage} />
+      <Reviews />
+      <BookingBand />
+      <ReachOut title={home.visitTitle} />
     </>
   );
 };

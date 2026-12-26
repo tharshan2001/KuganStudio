@@ -1,33 +1,24 @@
 import Image from "next/image";
-import frameImg from "../../assets/photo-frames.jpg";
+import PageIntro from "@/components/PageIntro";
+import { getContent } from "@/lib/content/store";
 
-const ProductHero = () => {
+export default async function ProductHero() {
+  const { storeTitle, storeLead, storePhoto } = await getContent("pages");
+
   return (
-    <div className="bg-gray-50">
-      <div className="h-[180px] md:h-80 flex items-center bg-[#E3E3E3] relative">
-        <div className="max-w-7xl mx-auto px-6 w-full">
-          <h1 className="text-4xl md:text-5xl font text-black mb-4">
-            Frames Collection
-          </h1>
-
-          <p className="text-black-300 max-w-xl mb-6 pr-20">
-            Create custom photo frames online with Zoomin to beautifully display
-            your memories. Choose from classic, coloured, designer and premium
-            wall photo frames.
-          </p>
-
-          <div className="absolute right-20 top-0 z-20 translate-y-16">
-            <Image
-              src={frameImg}
-              alt="Frames collection"
-              className="rounded-lg"
-              priority
-            />
-          </div>
-        </div>
+    <PageIntro title={storeTitle} lead={storeLead} compact>
+      <div className="photo-zoom hidden w-full overflow-hidden rounded-xl md:block md:w-5/12">
+        <Image
+          src={storePhoto.src}
+          alt={storePhoto.alt}
+          width={1200}
+          height={487}
+          style={{ objectPosition: `${storePhoto.x}% ${storePhoto.y}%` }}
+          sizes="(min-width: 768px) 50vw, 100vw"
+          className="aspect-[705/286] h-auto w-full object-cover"
+          priority
+        />
       </div>
-    </div>
+    </PageIntro>
   );
-};
-
-export default ProductHero;
+}

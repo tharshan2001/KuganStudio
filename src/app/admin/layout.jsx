@@ -1,17 +1,15 @@
-// src/app/admin/layout.jsx
-import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
-import { verifyToken } from "@/lib/auth";
+import { requireAdminPage } from "@/lib/auth";
+import AdminSidebar from "@/components/admin/AdminSidebar";
+
+export const metadata = { title: "Admin", robots: { index: false } };
 
 export default async function AdminLayout({ children }) {
-  const user = await verifyToken();
-
-  if (!user) redirect("/login");
+  const user = await requireAdminPage();
 
   return (
-    <div>
-      <header className="bg-gray-800 text-white p-4">Admin Header</header>
-      <main className="p-4">{children}</main>
+    <div className="min-h-screen bg-gray-50 text-gray-900">
+      <AdminSidebar email={user.email} />
+      <div className="p-4 md:p-8 lg:ml-64">{children}</div>
     </div>
   );
 }

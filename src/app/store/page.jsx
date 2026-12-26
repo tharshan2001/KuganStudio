@@ -1,13 +1,16 @@
-import FrameGrid from "@/components/frames/FrameGrid";
+import StoreGrid from "@/components/store/StoreGrid";
 import ProductHero from "@/components/product/ProductHero";
+import { pageMetadata } from "@/lib/content/metadata";
 
-export default function StorePage() {
+export const generateMetadata = () => pageMetadata("store");
+// Frames and mugs come from the database, so render on each request
+export const dynamic = "force-dynamic";
+
+export default async function StorePage({ searchParams }) {
   return (
-    <div className="mt-28">
+    <>
       <ProductHero />
-      <div className="p-15">
-        <FrameGrid />
-      </div>
-    </div>
+      <StoreGrid searchParams={await searchParams} />
+    </>
   );
 }
