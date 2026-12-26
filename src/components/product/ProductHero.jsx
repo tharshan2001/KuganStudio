@@ -6,8 +6,8 @@ export default async function ProductHero() {
   const { storeTitle, storeLead, storePhoto } = await getContent("pages");
 
   return (
-    <PageIntro title={storeTitle} lead={storeLead}>
-      <div className="photo-zoom w-full overflow-hidden rounded-xl md:w-1/2">
+    <PageIntro title={storeTitle} lead={storeLead} compact>
+      <div className="photo-zoom hidden w-full overflow-hidden rounded-xl md:block md:w-5/12">
         <Image
           src={storePhoto.src}
           alt={storePhoto.alt}

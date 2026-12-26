@@ -7,8 +7,10 @@ import PageIntro from "@/components/PageIntro";
 import FrameCard from "@/components/frames/FrameCard";
 import PriceTable from "@/components/ui/PriceTable";
 import { whatsappHref } from "@/lib/studio";
-import { priceRows } from "@/lib/content/format";
+import { priceRows, rupees } from "@/lib/content/format";
 import { getContent } from "@/lib/content/store";
+import JsonLd from "@/components/seo/JsonLd";
+import { breadcrumbs, preview, product } from "@/lib/seo";
 import FrameGallery from "@/components/frames/FrameGallery";
 
 // cache: the page and its metadata share one database query
@@ -17,12 +19,24 @@ const getFrame = cache(async (slug) => {
   return FrameModel.findOne({ slug }).lean();
 });
 
+const describe = (frame, business) => {
+  const price = frame.pricing?.discountPrice ?? frame.pricing?.currentPrice;
+  // Led by the name, so frames that share a description still read differently
+  return frame.description ? `${frame.name}: ${frame.description}` : [
+    `${frame.name} photo frame from ${business.name}, ${business.town}.`,
+    frame.sizes?.length && `Sizes: ${frame.sizes.join(", ")}.`,
+    price != null && `${rupees(price)}.`,
+  ].filter(Boolean).join(" ");
+};
+
 export async function generateMetadata({ params }) {
   const frame = await getFrame((await params).slug);
   if (!frame) return { title: "Frame not found" };
+  const business = await getContent("business");
   return {
-    title: frame.name,
-    description: frame.description || `${frame.name} photo frame from Kugan Studio.`,
+    title: `${frame.name} photo frame`,
+    description: describe(frame, business),
+    openGraph: preview(business, frame.images?.[0]),
   };
 }
 
@@ -49,6 +63,8 @@ export default async function FramePage({ params }) {
 
   return (
     <>
+      <JsonLd data={product(studio, { name: frame.name, description: describe(frame, studio), path: `/frames/${frame.slug}`, images: [...(frame.images ?? [])], price: discountPrice ?? currentPrice, inStock: frame.availability?.inStock, sku: frame.fCode })} />
+      <JsonLd data={breadcrumbs([["Store", "/store"], [frame.name, `/frames/${frame.slug}`]])} />
       <PageIntro
         title={frame.name}
         lead={`Code ${frame.fCode}`}
@@ -65,10 +81,10 @@ export default async function FramePage({ params }) {
 
         <div>
           <p className="text-2xl font-bold">
-            Rs. {discountPrice ?? currentPrice}
+            {rupees(discountPrice ?? currentPrice)}
             {discountPrice && (
               <span className="ml-3 text-base font-normal text-gray-400 line-through">
-                Rs. {currentPrice}
+                {rupees(currentPrice)}
               </span>
             )}
           </p>

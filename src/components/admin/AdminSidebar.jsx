@@ -8,7 +8,7 @@ import {
   ArrowTopRightOnSquareIcon,
   BanknotesIcon,
   Bars3Icon,
-  BookOpenIcon,
+  CubeIcon, BookOpenIcon,
   BuildingStorefrontIcon,
   CameraIcon,
   ChevronDownIcon,
@@ -45,6 +45,7 @@ const groups = [
     open: true,
     items: [
       { label: "Frames", href: "/admin/frames", icon: PhotoIcon },
+      { label: "Mugs", href: "/admin/mugs", icon: CubeIcon },
       { label: "Albums", href: "/admin/albums", icon: BookOpenIcon },
       content("prices", BanknotesIcon),
       content("packages", GiftIcon),
@@ -84,7 +85,7 @@ export default function AdminSidebar({ email }) {
   const logo = useSite().brand.logo.src;
 
   // Adding or editing a frame still counts as being in "Frames"
-  const isActive = (href) => (["/admin/frames", "/admin/albums"].includes(href) ? pathname.startsWith(href) : pathname === href);
+  const isActive = (href) => (["/admin/frames", "/admin/mugs", "/admin/albums"].includes(href) ? pathname.startsWith(href) : pathname === href);
 
   const linkClass = "flex items-center gap-3 rounded-lg px-3 py-1.5 text-sm font-medium max-lg:py-2.5";
 

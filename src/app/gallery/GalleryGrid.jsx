@@ -1,18 +1,23 @@
-import Image from "next/image";
+import { getImageProps } from "next/image";
 import Link from "next/link";
-import Pagination from "@/components/ui/Pagination";
-import { listUrl, paginate } from "@/lib/paginate";
+import GalleryMasonry from "@/components/gallery/GalleryMasonry";
+import { listUrl } from "@/lib/paginate";
 
-const PAGE_SIZE = 12;
+// Photos shown at first, and added each time the visitor nears the end
+const BATCH = 12;
 
-// Only the photos for this page are sent to the browser
 export default function GalleryGrid({ items, searchParams = {} }) {
   const categories = [...new Set(items.map((photo) => photo.category))];
   const asked = String(searchParams.category ?? "");
   const category = categories.includes(asked) ? asked : "";
   const matching = items.filter((photo) => !category || photo.category === category);
-  const paging = paginate(searchParams.page, matching.length, PAGE_SIZE);
-  const photos = matching.slice(paging.skip, paging.skip + PAGE_SIZE);
+
+  // The masonry draws plain images, so give it the resized copy of each photo
+  const tiles = matching.map(({ image }, i) => ({
+    id: i,
+    img: getImageProps({ src: image.src, alt: "", width: 600, height: 400 }).props.src,
+    alt: image.alt,
+  }));
 
   return (
     <section id="photos" className="container-page section-compact scroll-mt-24">
@@ -25,14 +30,8 @@ export default function GalleryGrid({ items, searchParams = {} }) {
           </Link>
         ))}
       </nav>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {photos.map((photo, i) => (
-          <div key={`${category}-${paging.page}-${i}`} className="photo-zoom relative aspect-[3/2] overflow-hidden rounded-xl">
-            <Image src={photo.image.src} alt={photo.image.alt} fill style={{ objectPosition: `${photo.image.x}% ${photo.image.y}%` }} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="object-cover" />
-          </div>
-        ))}
-      </div>
-      <Pagination {...paging} path="/gallery" query={{ category }} hash="#photos" />
+      {/* A new key per category, so each one starts again from the top */}
+      <GalleryMasonry key={category} items={tiles} batch={BATCH} />
     </section>
   );
 }

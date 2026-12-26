@@ -1,6 +1,6 @@
 // What admin can edit. The forms and the server checks are both built from this file.
 
-// The same fields for each of the four services
+// The same fields for each service
 const service = (key, group) => [
   { key: `${key}Name`, label: "Name", type: "text", required: true, group },
   { key: `${key}Card`, label: "Short line on the home page", type: "text" },
@@ -110,6 +110,7 @@ export const sections = {
         fields: [
           { key: "name", label: "Name", type: "text", required: true },
           { key: "text", label: "Description", type: "textarea" },
+          { key: "details", label: "More about it", type: "textarea", hint: "shown on this shoot's own page, one paragraph per line" },
           { key: "image", label: "Photo", type: "image", decorative: true },
         ],
       },
@@ -159,6 +160,7 @@ export const sections = {
       ...service("prints", "Photo printing"),
       ...service("cups", "Cup printing"),
       ...service("frames", "Photo frames"),
+      ...service("albums", "Album design"),
       { key: "stepsTitle", label: "Heading", type: "text", required: true, group: "How ordering works" },
       {
         key: "steps", label: "Steps", type: "list", itemName: "step", max: 6,
@@ -187,6 +189,7 @@ export const sections = {
       priceList("photos", "Photo prints", "Printing"),
       priceList("cups", "Cups", "Cups"),
       priceList("frames", "Frame sizes", "Frames"),
+      { ...priceList("albums", "Album prices", "Albums"), min: 0 },
       { key: "frameLeadTime", label: "Time to make a frame", type: "text", required: true, hint: "like 3 to 5 working days" },
       { key: "frameDelivery", label: "Collection and delivery", type: "text" },
     ],
@@ -258,7 +261,7 @@ export const sections = {
   },
   pages: {
     title: "Other pages",
-    description: "Contact, booking and frame store headings, and the booking banner.",
+    description: "Contact, booking and store headings, and the booking banner.",
     view: "/contact",
     fields: [
       heading("bandTitle", "Heading", { group: "Booking banner" }),
@@ -270,7 +273,7 @@ export const sections = {
       text("bookLead", "Line under the heading", { hint: auto }),
       heading("albumsTitle", "Page heading", { group: "Albums page" }),
       long("albumsLead", "Line under the heading"),
-      heading("storeTitle", "Page heading", { group: "Frame store" }),
+      heading("storeTitle", "Page heading", { group: "Store" }),
       long("storeLead", "Line under the heading"),
       { key: "storePhoto", label: "Header photo", type: "image" },
       heading("sizesTitle", "Size price list heading (frame pages)"),
@@ -306,7 +309,7 @@ export const sections = {
     fields: [
       heading("homeTitle", "Words after the studio's name", { group: "Home page" }),
       long("homeDescription", "Description", { hint: auto }),
-      ...[["about", "About page"], ["albums", "Albums page"], ["book", "Booking page"], ["contact", "Contact page"], ["faq", "FAQ page"], ["gallery", "Gallery page"], ["packages", "Packages page"], ["passport", "Passport photos page"], ["printing", "Printing page"], ["privacy", "Privacy page"], ["services", "Services page"], ["shoots", "Photo shoots page"], ["store", "Frame store"], ["terms", "Terms page"]].flatMap(searchPage),
+      ...[["about", "About page"], ["albums", "Albums page"], ["book", "Booking page"], ["contact", "Contact page"], ["faq", "FAQ page"], ["gallery", "Gallery page"], ["packages", "Packages page"], ["passport", "Passport photos page"], ["printing", "Printing page"], ["privacy", "Privacy page"], ["services", "Services page"], ["shoots", "Photo shoots page"], ["store", "Store"], ["terms", "Terms page"]].flatMap(searchPage),
     ],
   },
 };

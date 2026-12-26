@@ -1,46 +1,15 @@
 import Link from "next/link";
-import { CheckIcon, GiftIcon, IdentificationIcon, PhotoIcon, PrinterIcon } from "@heroicons/react/24/outline";
+import { CheckIcon } from "@heroicons/react/24/outline";
 import PageIntro from "@/components/PageIntro";
 import ServiceImage from "@/components/site/ServiceImage";
 import PriceTable from "@/components/ui/PriceTable";
-import { lines, priceRows, rupees } from "@/lib/content/format";
-import { getContent } from "@/lib/content/store";
+import { getServices } from "@/lib/services";
 import { pageMetadata } from "@/lib/content/metadata";
-import { hasAlbums } from "@/lib/albums";
 
 export const generateMetadata = () => pageMetadata("services");
 
-// Which icon and button each service has. The words and prices come from admin.
-const layout = [
-  { id: "passport", icon: IdentificationIcon, action: ["How it works", "/passport-photos"] },
-  { id: "prints", icon: PrinterIcon, action: ["Order prints", "/printing#photos"] },
-  { id: "cups", icon: GiftIcon, action: ["Order cups", "/printing#cups"] },
-  { id: "frames", icon: PhotoIcon, action: ["Browse frames", "/store"] },
-];
-
 export default async function ServicesPage() {
-  const content = await getContent("services");
-  const prices = await getContent("prices");
-  const { albumsTitle, albumsLead } = await getContent("pages");
-  const albums = await hasAlbums();
-  const rows = {
-    passport: [["Passport photo with acknowledgement note", rupees(prices.passport)]],
-    prints: priceRows(prices.photos),
-    cups: priceRows(prices.cups),
-    frames: priceRows(prices.frames),
-  };
-  const services = layout.map((item) => ({
-    ...item,
-    name: content[`${item.id}Name`],
-    text: content[`${item.id}Text`],
-    photo: content[`${item.id}Photo`],
-    prices: rows[item.id],
-    points: [
-      ...lines(content[`${item.id}Points`]),
-      // Frame timing and delivery are kept with the frame prices
-      ...(item.id === "frames" ? [`Ready in ${prices.frameLeadTime}`, prices.frameDelivery].filter(Boolean) : []),
-    ],
-  }));
+  const { content, services } = await getServices();
   return (
     <>
       <PageIntro title={content.title} lead={content.lead} />
@@ -52,7 +21,7 @@ export default async function ServicesPage() {
       </nav>
 
       <div className="container-page divide-y divide-gray-200">
-        {services.map(({ id, name, icon: Icon, text, points, photo, prices, action: [label, href] }) => (
+        {services.map(({ id, name, icon: Icon, text, points, photo, prices, page, action: [label, href] }) => (
           <section key={id} id={id} className="scroll-mt-24 grid gap-8 py-12 md:grid-cols-2 md:gap-12">
             <div>
               <Icon className="h-8 w-8 text-accent" />
@@ -65,28 +34,21 @@ export default async function ServicesPage() {
                   </li>
                 ))}
               </ul>
-              <Link href={href} className="btn-primary mt-6 min-h-11 px-6">{label}</Link>
+              <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2">
+                <Link href={href} className="btn-primary min-h-11 px-6">{label}</Link>
+                {page !== href && <Link href={page} className="link inline-flex min-h-11 items-center text-sm">More about {name.toLowerCase()}</Link>}
+              </div>
             </div>
             <div className="space-y-4">
               <ServiceImage photo={photo} />
               <div className="card">
                 <h3 className="title-card">Prices</h3>
-                <PriceTable rows={prices} className="mt-3" />
+                {prices.length ? <PriceTable rows={prices} className="mt-3" /> : <p className="mt-3 text-gray-600">Ask at the studio for a price.</p>}
               </div>
             </div>
           </section>
         ))}
       </div>
-
-      {albums && (
-        <section className="container-page section-compact flex flex-col gap-4 border-t border-gray-200 md:flex-row md:items-center md:justify-between">
-          <div>
-            <h2 className="title-section">{albumsTitle}</h2>
-            <p className="text-lead mt-2">{albumsLead}</p>
-          </div>
-          <Link href="/albums" className="btn-primary min-h-11 shrink-0 px-6">See our albums</Link>
-        </section>
-      )}
 
       <section className="bg-gray-100">
         <div className="container-page section-compact">

@@ -2,6 +2,7 @@ import PageIntro from "@/components/PageIntro";
 import BookingBand from "@/components/site/BookingBand";
 import { getContent } from "@/lib/content/store";
 import { pageMetadata } from "@/lib/content/metadata";
+import JsonLd from "@/components/seo/JsonLd";
 
 export const generateMetadata = () => pageMetadata("faq");
 
@@ -10,6 +11,11 @@ export default async function FaqPage() {
 
   return (
     <>
+      <JsonLd data={{
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: groups.flatMap(({ items }) => items).map(({ question, answer }) => ({ "@type": "Question", name: question, acceptedAnswer: { "@type": "Answer", text: answer } })),
+      }} />
       <PageIntro title={title} lead={lead} />
       <div className="container-page max-w-3xl space-y-10 section-compact">
         {groups.map(({ group, items }, i) => (
