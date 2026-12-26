@@ -3,8 +3,10 @@ import { notFound } from "next/navigation";
 import { CheckIcon } from "@heroicons/react/24/outline";
 import PageIntro from "@/components/PageIntro";
 import ServiceImage from "@/components/site/ServiceImage";
+import AlbumCards from "@/components/site/AlbumCards";
 import PriceTable from "@/components/ui/PriceTable";
 import JsonLd from "@/components/seo/JsonLd";
+import { latestAlbums } from "@/lib/albums";
 import { breadcrumbs, preview, service } from "@/lib/seo";
 import { getServices, SERVICE_PAGES } from "@/lib/services";
 import { getContent } from "@/lib/content/store";
@@ -34,7 +36,8 @@ export default async function ServicePage({ params }) {
   if (!found) notFound();
   const { content, services, item } = found;
   const business = await getContent("business");
-  const { name, text, points, photo, prices, page, action: [label, href] } = item;
+  const { id, name, text, points, photo, prices, page, action: [label, href] } = item;
+  const albums = id === "albums" ? await latestAlbums(3) : [];
 
   return (
     <>
@@ -55,6 +58,16 @@ export default async function ServicePage({ params }) {
         </div>
         <ServiceImage photo={photo} priority className="self-start rounded-xl" />
       </div>
+
+      {albums.length > 0 && (
+        <section className="container-page section-compact">
+          <div className="mb-10 flex flex-wrap items-center justify-between gap-x-4">
+            <h2 className="title-section">Recent albums</h2>
+            <Link href="/albums" className="link inline-flex min-h-11 items-center">View all albums →</Link>
+          </div>
+          <AlbumCards albums={albums} />
+        </section>
+      )}
 
       <section className="bg-gray-100">
         <div className="container-page section-compact">

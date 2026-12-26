@@ -2,7 +2,6 @@
 import { studio } from "@/lib/studio";
 
 const photo = (name, alt, x = 50, y = 50) => ({ src: `builtin:${name}`, alt, x, y });
-const video = (src, y) => ({ src, x: 50, y });
 const slide = (name, alt, text, subText) => ({ image: photo(name, alt), text, subText });
 
 export const defaults = {
@@ -16,14 +15,11 @@ export const defaults = {
     ],
     momentsTitle: "Capture the Moment",
     momentsLabels: "Weddings · Ceremonies · Celebrations",
-    filmsTitle: "Films and stills",
-    film1: photo("evening", "A woman in a green outfit under evening lamps", 50, 65),
-    film2: video("/videos/vd1.mp4", 35),
-    film3: video("/videos/vd2.mp4", 22),
-    film4: photo("steps", "A bride and groom sitting on the steps by a wooden door", 50, 70),
     servicesTitle: "Our services",
-    shootsTitle: "Photo shoots",
-    albumsTitle: "Album design",
+    storeTitle: "Frames and photo mugs",
+    storeText: "Try them with your own photo, then order on WhatsApp.",
+    storeButton: "Visit the store",
+    storeImage: photo("store", "Framed photographs and a photo mug on a shelf"),
     visitTitle: "Visit the studio",
   },
   shoots: {
@@ -75,7 +71,12 @@ export const defaults = {
   },
   services: {
     title: "Services",
-    lead: "Passport photos, printing, frames and albums, done at the studio.",
+    lead: "Photo shoots, passport photos, printing, frames and albums.",
+    shootsName: "Photo shoots",
+    shootsCard: "Weddings, ceremonies, birthdays, babies and events.",
+    shootsText: "Photo and video for weddings, ceremonies, birthdays, babies, events and your own ideas.",
+    shootsPoints: "Weddings and puberty ceremonies\nBirthdays and baby shoots\nEvents and custom shoots",
+    shootsPhoto: photo("palms", "A bride in the foreground with the groom behind", 50, 35),
     passportName: "Passport photos",
     passportCard: "The digital studio photo for your passport application.",
     passportText: "Your digital photo and Studio Acknowledgement Note for a Sri Lankan passport.",
@@ -233,7 +234,7 @@ export const defaults = {
       { label: "Home", href: "/", hidden: false },
       { label: "Shoots", href: "/shoots", hidden: false },
       { label: "Services", href: "/services", hidden: false },
-      { label: "Gallery", href: "/gallery", hidden: false },
+      { label: "Gallery", href: "/gallery", hidden: true },
       { label: "Packages", href: "/packages", hidden: false },
       { label: "Store", href: "/store", hidden: false },
       { label: "About", href: "/about", hidden: false },
@@ -274,7 +275,7 @@ export const defaults = {
     privacyTitle: "Privacy",
     privacyDescription: "How Kugan Studio uses your details and photos.",
     servicesTitle: "Services",
-    servicesDescription: "Passport photos, photo and cup printing, frames and album design in Chavakachcheri.",
+    servicesDescription: "Photo shoots, passport photos, photo and cup printing, frames and album design in Chavakachcheri.",
     shootsTitle: "Photo Shoots",
     shootsDescription: "Wedding, puberty ceremony, birthday, baby, event and custom photo shoots in Jaffna.",
     storeTitle: "Frames and Photo Mugs",

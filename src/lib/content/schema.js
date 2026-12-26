@@ -70,7 +70,7 @@ export const sections = {
   },
   home: {
     title: "Home page",
-    description: "The slideshow, the collage, the videos and the section headings. The photos under the first heading come from Gallery.",
+    description: "The slideshow and the section headings. The photos in the middle of the page come from Gallery.",
     view: "/",
     fields: [
       {
@@ -83,15 +83,12 @@ export const sections = {
       },
       { key: "momentsTitle", label: "Heading", type: "text", required: true, group: "Gallery on the home page" },
       { key: "momentsLabels", label: "Line under the heading", type: "text" },
-      { key: "filmsTitle", label: "Heading", type: "text", required: true, group: "Films and stills" },
-      { key: "film1", label: "Top left photo (large)", type: "image" },
-      { key: "film2", label: "Top right video", type: "video" },
-      { key: "film3", label: "Bottom video (wide)", type: "video" },
-      { key: "film4", label: "Right photo (tall)", type: "image" },
       { key: "servicesTitle", label: "Services heading", type: "text", required: true, group: "Other headings" },
-      { key: "shootsTitle", label: "Photo shoots heading", type: "text", required: true },
-      { key: "albumsTitle", label: "Albums heading", type: "text", required: true },
-      { key: "visitTitle", label: "Visit heading", type: "text", required: true },
+      { key: "storeTitle", label: "Heading", type: "text", required: true, group: "Store banner" },
+      { key: "storeText", label: "Line under the heading", type: "text" },
+      { key: "storeButton", label: "Button", type: "text", required: true },
+      { key: "storeImage", label: "Photo", type: "image" },
+      { key: "visitTitle", label: "Visit heading", type: "text", required: true, group: "Visit section" },
     ],
   },
   shoots: {
@@ -152,6 +149,7 @@ export const sections = {
     fields: [
       { key: "title", label: "Page heading", type: "text", required: true },
       { key: "lead", label: "Line under the heading", type: "text" },
+      ...service("shoots", "Photo shoots"),
       ...service("passport", "Passport photos"),
       ...service("prints", "Photo printing"),
       ...service("cups", "Cup printing"),

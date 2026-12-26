@@ -18,14 +18,14 @@ export default async function Moments({ title, labels }) {
 
   return (
     <section className="container-page section">
-      <div className="mb-10 flex flex-wrap items-end justify-between gap-x-4">
-        <div>
-          <h2 className="title-section">{title}</h2>
-          {labels && <p className="eyebrow mt-3">{labels}</p>}
-        </div>
-        <Link href="/gallery" className="link inline-flex min-h-11 items-center">View gallery →</Link>
+      <div className="mb-10">
+        <h2 className="title-section">{title}</h2>
+        {labels && <p className="eyebrow mt-3">{labels}</p>}
       </div>
       <GalleryMasonry items={galleryTiles(mixed(items).slice(0, COUNT))} batch={COUNT} />
+      <div className="mt-8 text-right">
+        <Link href="/gallery" className="link inline-flex min-h-11 items-center">View gallery →</Link>
+      </div>
     </section>
   );
 }
