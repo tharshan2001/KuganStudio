@@ -19,6 +19,34 @@ function render(request, env) {
   return env.RENDERER.get(env.RENDERER.idFromName("site"), { locationHint: "enam" }).fetch(request);
 }
 
+// Photos uploaded in the admin are in the database, and the built-in resizer only reads
+// files that ship with the site, so uploaded ones are fetched and resized here
+const UPLOAD = /^\/api\/images\/[a-f0-9]{24}$/;
+const WIDTHS = [16, 32, 48, 64, 96, 128, 256, 384, 640, 750, 828, 1080, 1200, 1920, 2048, 3840];
+
+async function resizeUpload(request, env, url) {
+  const width = Number(url.searchParams.get("w"));
+  // only the sizes next/image asks for, so nobody can use up the free resizing allowance
+  if (!WIDTHS.includes(width) || url.searchParams.get("q") !== "75") return new Response("Size not allowed", { status: 400 });
+
+  const original = await render(new Request(new URL(url.searchParams.get("url"), url)), env);
+  const type = original.headers.get("content-type") ?? "";
+  if (original.status !== 200 || !type.startsWith("image/")) return original;
+
+  const format = request.headers.get("accept")?.includes("image/webp") ? "image/webp" : type;
+  const result = await env.IMAGES.input(original.body).transform({ width, fit: "scale-down" }).output({ format, quality: 75 });
+  return new Response(result.image(), {
+    headers: { "Content-Type": result.contentType(), "Cache-Control": "public, max-age=31536000, immutable", Vary: "Accept" },
+  });
+}
+
+// Uploaded photos being resized are handled here, everything else by the app
+function make(request, env) {
+  const url = new URL(request.url);
+  const upload = url.pathname === "/_next/image" && UPLOAD.test(url.searchParams.get("url") ?? "");
+  return upload ? resizeUpload(request, env, url) : render(request, env);
+}
+
 const CHANGED = "changed-at";
 const KEPT = ["content-type", "cache-control", "vary", "x-content-type-options", "accept-ranges"];
 const KEEP = 60 * 60 * 24 * 30; // seconds before an unused copy is dropped
@@ -51,7 +79,7 @@ async function build(request, env, ctx, key, changed) {
   const headers = new Headers(request.headers);
   headers.delete("range"); // save the whole file, then cut the part asked for
   headers.delete("cookie"); // a saved copy is shown to everyone
-  const response = await render(new Request(request, { headers }), env);
+  const response = await make(new Request(request, { headers }), env);
   if (response.status !== 200 || response.headers.has("set-cookie")) return response;
 
   const body = await response.arrayBuffer();
