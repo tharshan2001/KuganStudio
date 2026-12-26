@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { defineModel } from "@/lib/mongodb";
 
 const AlbumSchema = new mongoose.Schema(
   {
@@ -13,4 +14,4 @@ const AlbumSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-export default mongoose.models.Album || mongoose.model("Album", AlbumSchema);
+export default defineModel("Album", AlbumSchema);

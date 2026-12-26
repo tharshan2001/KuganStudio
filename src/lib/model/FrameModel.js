@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { defineModel } from "@/lib/mongodb";
 
 // Helper function to generate a random #XXX code
 function generateFCode() {
@@ -52,13 +53,13 @@ FrameModelSchema.pre("save", async function() {
     // Keep generating until we find a unique one
     while (exists) {
       code = generateFCode();
-      exists = await mongoose.models.FrameModel.findOne({ fCode: code });
+      exists = await this.constructor.findOne({ fCode: code });
     }
 
     this.fCode = code;
   }
 });
 
-const FrameModel = mongoose.models.FrameModel || mongoose.model("FrameModel", FrameModelSchema);
+const FrameModel = defineModel("FrameModel", FrameModelSchema);
 
 export default FrameModel;

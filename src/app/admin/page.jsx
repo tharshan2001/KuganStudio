@@ -1,5 +1,4 @@
 import Link from "next/link";
-import mongoose from "mongoose";
 import {
   ArrowTopRightOnSquareIcon,
   BanknotesIcon,
@@ -55,7 +54,7 @@ export default async function AdminDashboard() {
     FrameModel.find().sort({ "metadata.updatedAt": -1 }).limit(SHOWN).select("name slug metadata.updatedAt").lean(),
     FrameModel.aggregate([{ $group: { _id: "$category", count: { $sum: 1 } } }, { $sort: { count: -1, _id: 1 } }]),
     ContentModel.find().select("key updatedAt").lean(),
-    mongoose.connection.db.collection("images.files").aggregate([{ $group: { _id: null, count: { $sum: 1 }, bytes: { $sum: "$length" } } }]).toArray(),
+    (await connectDB()).db.collection("images.files").aggregate([{ $group: { _id: null, count: { $sum: 1 }, bytes: { $sum: "$length" } } }]).toArray(),
     getStored("business"),
     getStored("gallery"),
     getStored("reviews"),

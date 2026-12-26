@@ -1,8 +1,8 @@
-import mongoose from "mongoose";
 import { requireAdminPage } from "@/lib/auth";
 import PageHeader from "@/components/admin/PageHeader";
 import DeleteFileButton from "@/components/admin/DeleteFileButton";
 import { imageBucket } from "@/lib/images";
+import { connectDB } from "@/lib/mongodb";
 import { mediaUse } from "@/lib/media";
 import Pagination from "@/components/ui/Pagination";
 import { paginate } from "@/lib/paginate";
@@ -13,7 +13,7 @@ export default async function MediaPage({ searchParams }) {
   await requireAdminPage();
   const { page } = await searchParams;
   const bucket = await imageBucket();
-  const paging = paginate(page, await mongoose.connection.db.collection("images.files").countDocuments(), PAGE_SIZE);
+  const paging = paginate(page, await (await connectDB()).db.collection("images.files").countDocuments(), PAGE_SIZE);
   const files = await bucket.find().sort({ uploadDate: -1, _id: -1 }).skip(paging.skip).limit(PAGE_SIZE).toArray();
   const { now, earlier } = await mediaUse();
 

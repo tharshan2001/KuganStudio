@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { defineModel } from "@/lib/mongodb";
 
 // One document per admin section
 const ContentSchema = new mongoose.Schema(
@@ -10,4 +11,4 @@ const ContentSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-export default mongoose.models.Content || mongoose.model("Content", ContentSchema);
+export default defineModel("Content", ContentSchema);

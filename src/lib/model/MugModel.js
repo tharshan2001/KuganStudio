@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { defineModel } from "@/lib/mongodb";
 
 // area: where the customer's photo is printed, in percent of the mug picture.
 // bend: how far that print curves down in the middle, in percent of the height.
@@ -15,4 +16,4 @@ const MugSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-export default mongoose.models.Mug || mongoose.model("Mug", MugSchema);
+export default defineModel("Mug", MugSchema);
